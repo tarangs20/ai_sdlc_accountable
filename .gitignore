@@ -4,6 +4,7 @@
 !.env.example
 *.pem
 *.key
+.gemini/*
 
 # Node (frontend)
 node_modules/
