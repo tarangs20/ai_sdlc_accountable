@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accountable — Mockup 2: Split Command</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-page: #f0f4f5;
+        --bg-surface: #ffffff;
+        --ink: #073b4c;
+        --ink-muted: #4b6e7a;
+        --sea-green: #06d6a0;
+        --sea-green-text: #047a5b;
+        --sea-green-tint: #e3faf3;
+        --marigold: #ffc145;
+        --coral: #f78c6b;
+        --cerulean: #118ab2;
+        --raspberry: #ef476f;
+        --raspberry-text: #c2254b;
+        --raspberry-tint: #fde8ed;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg-page);
+        color: var(--ink);
+        font-family: "Instrument Sans", system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .container {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 24px 32px 48px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .topbar {
+        background: var(--bg-surface);
+        border-radius: 16px;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand-cluster {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      .brand-name {
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .brand-sub {
+        font-family: "Instrument Serif", Georgia, serif;
+        font-size: 16px;
+        color: var(--ink-muted);
+      }
+
+      .pill-nav {
+        display: flex;
+        gap: 6px;
+      }
+
+      .pill-nav-item {
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      .pill-nav-item.active {
+        background: var(--ink);
+        color: #ffffff;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 20px;
+      }
+
+      .panel {
+        background: var(--bg-surface);
+        border-radius: 16px;
+        padding: 22px 24px;
+      }
+
+      .hero-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+      }
+
+      .mini-stat {
+        background: var(--bg-page);
+        border-radius: 12px;
+        padding: 16px;
+      }
+
+      .mini-stat.highlight {
+        background: var(--sea-green-tint);
+      }
+
+      .stat-num {
+        margin-top: 6px;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .funnel-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        margin-top: 14px;
+      }
+
+      .funnel-row {
+        display: grid;
+        grid-template-columns: 108px 1fr 78px;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .funnel-track {
+        height: 24px;
+        border-radius: 8px;
+        background: var(--bg-page);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .funnel-bar {
+        height: 100%;
+        border-radius: 8px;
+      }
+
+      .charts-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr 0.95fr;
+        gap: 20px;
+      }
+
+      .task-row {
+        background: var(--bg-page);
+        border-radius: 10px;
+        padding: 10px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .task-row.overdue {
+        background: var(--raspberry-tint);
+      }
+
+      .btn-done {
+        border: none;
+        border-radius: 8px;
+        padding: 6px 10px;
+        background: var(--bg-surface);
+        font-weight: 600;
+        font-size: 12px;
+      }
+
+      .board-wrap {
+        background: var(--bg-surface);
+        border-radius: 16px;
+        padding: 22px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .lane {
+        background: var(--bg-page);
+        border-radius: 14px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .lane-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .stage-pill {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .card {
+        background: var(--bg-surface);
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .card.late {
+        background: var(--raspberry-tint);
+      }
+
+      .prob-track {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--bg-page);
+        overflow: hidden;
+      }
+
+      .prob-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--cerulean);
+      }
+
+      .card-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+      }
+
+      .action-chip {
+        border: none;
+        border-radius: 6px;
+        padding: 4px 8px;
+        background: var(--bg-page);
+        font-weight: 600;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="topbar">
+        <div class="brand-cluster">
+          <div class="brand-name">Accountable</div>
+          <div class="brand-sub">Mockup 2 — Split Command</div>
+        </div>
+        <nav class="pill-nav">
+          <div class="pill-nav-item active">Dashboard</div>
+          <div class="pill-nav-item active">Pipeline</div>
+          <div class="pill-nav-item">Deals</div>
+          <div class="pill-nav-item">Contacts</div>
+          <div class="pill-nav-item">Organizations</div>
+        </nav>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="hero-grid">
+        <div class="panel">
+          <h1 style="margin: 0; font-size: 24px">Sales overview</h1>
+          <div style="color: var(--ink-muted); margin-top: 4px">
+            Live pipeline totals and closed revenue across your book
+          </div>
+          <div class="hero-metrics">
+            <div class="mini-stat highlight">
+              <div style="font-weight: 600; color: var(--sea-green-text)">Expected revenue</div>
+              <div class="stat-num mono">$163,650</div>
+            </div>
+            <div class="mini-stat">
+              <div style="font-weight: 600; color: var(--ink-muted)">Open pipeline</div>
+              <div class="stat-num mono">$298,500</div>
+            </div>
+            <div class="mini-stat">
+              <div style="font-weight: 600; color: var(--ink-muted)">Won revenue (6 deals)</div>
+              <div class="stat-num mono">$239,500</div>
+            </div>
+            <div class="mini-stat" style="background: var(--raspberry-tint)">
+              <div style="font-weight: 600; color: var(--raspberry-text)">Overdue follow-ups</div>
+              <div class="stat-num mono" style="color: var(--raspberry-text)">3</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <h2 style="margin: 0; font-size: 17px">5-stage sales funnel</h2>
+            <span style="font-size: 12px; color: var(--ink-muted)">Current deal value</span>
+          </div>
+          <div class="funnel-stack" style="margin-top: 12px">
+            <svg viewBox="0 0 540 190" width="100%" height="190" aria-label="5-stage sales funnel">
+              <!-- New (widest top) -->
+              <polygon points="36,4 344,4 322,36 58,36" fill="#06D6A0" />
+              <text x="190" y="25" text-anchor="middle" fill="#073B4C" font-size="12.5" font-weight="700">New (2)</text>
+              <text x="364" y="25" fill="#073B4C" font-size="13.5" font-weight="600" font-family="JetBrains Mono, monospace">$45,000</text>
+
+              <!-- Qualified -->
+              <polygon points="58,41 322,41 300,73 80,73" fill="#FFC145" />
+              <text x="190" y="62" text-anchor="middle" fill="#073B4C" font-size="12.5" font-weight="700">Qualified (2)</text>
+              <text x="364" y="62" fill="#073B4C" font-size="13.5" font-weight="600" font-family="JetBrains Mono, monospace">$53,500</text>
+
+              <!-- Proposal -->
+              <polygon points="80,78 300,78 278,110 102,110" fill="#F78C6B" />
+              <text x="190" y="99" text-anchor="middle" fill="#073B4C" font-size="12.5" font-weight="700">Proposal (3)</text>
+              <text x="364" y="99" fill="#073B4C" font-size="13.5" font-weight="600" font-family="JetBrains Mono, monospace">$91,000</text>
+
+              <!-- Negotiation -->
+              <polygon points="102,115 278,115 256,147 124,147" fill="#118AB2" />
+              <text x="190" y="136" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">Negotiation (2)</text>
+              <text x="364" y="136" fill="#073B4C" font-size="13.5" font-weight="600" font-family="JetBrains Mono, monospace">$109,000</text>
+
+              <!-- Won -->
+              <polygon points="124,152 256,152 238,184 142,184" fill="#047A5B" />
+              <text x="190" y="173" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">Won (6)</text>
+              <text x="364" y="173" fill="#073B4C" font-size="13.5" font-weight="600" font-family="JetBrains Mono, monospace">$239,500</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="charts-split">
+        <div class="panel">
+          <h3 style="margin: 0 0 12px; font-size: 15px">Revenue won by month</h3>
+          <svg viewBox="0 0 360 150" width="100%" height="150">
+            <line x1="20" y1="30" x2="340" y2="30" stroke="#E5ECEF" stroke-dasharray="3 3" />
+            <line x1="20" y1="90" x2="340" y2="90" stroke="#E5ECEF" stroke-dasharray="3 3" />
+            <polyline
+              fill="none"
+              stroke="#06D6A0"
+              stroke-width="3"
+              points="35,105 95,62 155,84 215,46 275,55 330,32"
+            />
+            <circle cx="35" cy="105" r="4" fill="#073B4C" />
+            <circle cx="95" cy="62" r="4" fill="#073B4C" />
+            <circle cx="155" cy="84" r="4" fill="#073B4C" />
+            <circle cx="215" cy="46" r="4" fill="#073B4C" />
+            <circle cx="275" cy="55" r="4" fill="#073B4C" />
+            <circle cx="330" cy="32" r="4" fill="#073B4C" />
+            <text x="26" y="136" fill="#4B6E7A" font-size="11">Jul</text>
+            <text x="86" y="136" fill="#4B6E7A" font-size="11">Aug</text>
+            <text x="146" y="136" fill="#4B6E7A" font-size="11">Sep</text>
+            <text x="206" y="136" fill="#4B6E7A" font-size="11">Oct</text>
+            <text x="266" y="136" fill="#4B6E7A" font-size="11">Nov</text>
+            <text x="321" y="136" fill="#4B6E7A" font-size="11">Dec</text>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin: 0 0 12px; font-size: 15px">Deals won by month</h3>
+          <svg viewBox="0 0 360 150" width="100%" height="150">
+            <rect x="26" y="84" width="28" height="36" rx="6" fill="#118AB2" />
+            <rect x="86" y="50" width="28" height="70" rx="6" fill="#118AB2" />
+            <rect x="146" y="84" width="28" height="36" rx="6" fill="#118AB2" />
+            <rect x="206" y="50" width="28" height="70" rx="6" fill="#118AB2" />
+            <rect x="266" y="84" width="28" height="36" rx="6" fill="#118AB2" />
+            <rect x="320" y="34" width="28" height="86" rx="6" fill="#118AB2" />
+            <text x="30" y="136" fill="#4B6E7A" font-size="11">Jul</text>
+            <text x="90" y="136" fill="#4B6E7A" font-size="11">Aug</text>
+            <text x="150" y="136" fill="#4B6E7A" font-size="11">Sep</text>
+            <text x="210" y="136" fill="#4B6E7A" font-size="11">Oct</text>
+            <text x="270" y="136" fill="#4B6E7A" font-size="11">Nov</text>
+            <text x="324" y="136" fill="#4B6E7A" font-size="11">Dec</text>
+          </svg>
+        </div>
+
+        <div class="panel" style="display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-size: 15px">Next follow-ups</h3>
+          <div class="task-row overdue">
+            <div>
+              <div style="font-weight: 600">Cold-chain SLA call</div>
+              <div class="mono" style="font-size: 11px; color: var(--raspberry-text)">Overdue · Dec 21</div>
+            </div>
+            <button class="btn-done">Mark done</button>
+          </div>
+          <div class="task-row">
+            <div>
+              <div style="font-weight: 600">POS mockup review</div>
+              <div class="mono" style="font-size: 11px; color: var(--ink-muted)">Upcoming · Dec 25</div>
+            </div>
+            <button class="btn-done">Mark done</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PIPELINE -->
+      <section class="board-wrap">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <div>
+            <h2 style="margin: 0; font-size: 20px">Open pipeline</h2>
+            <div style="color: var(--ink-muted)">Total <strong class="mono">$298,500</strong> · Expected <strong class="mono" style="color: var(--sea-green-text)">$152,075</strong></div>
+          </div>
+        </div>
+
+        <div class="board">
+          <div class="lane">
+            <div class="lane-head">
+              <span class="stage-pill" style="background: var(--sea-green); color: var(--ink)">New</span>
+              <button class="action-chip">+ Add</button>
+            </div>
+            <div class="mono" style="font-size: 12px; color: var(--ink-muted)">$45,000 · Exp $4,500</div>
+            <div class="card">
+              <strong>Corrugated Box Portal</strong>
+              <span style="color: var(--ink-muted)">Meridian Packaging</span>
+              <div class="prob-track"><div class="prob-fill" style="width: 10%; background: var(--sea-green)"></div></div>
+              <div class="card-foot">
+                <span class="mono"><strong>$27,000</strong> · 10%</span>
+                <div style="display: flex; gap: 4px"><button class="action-chip">Won</button><button class="action-chip">Lost</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lane">
+            <div class="lane-head">
+              <span class="stage-pill" style="background: var(--marigold); color: var(--ink)">Qualified</span>
+              <button class="action-chip">+ Add</button>
+            </div>
+            <div class="mono" style="font-size: 12px; color: var(--ink-muted)">$53,500 · Exp $13,375</div>
+            <div class="card">
+              <strong>Commercial Solar Estimator</strong>
+              <span style="color: var(--ink-muted)">Summit Solar Co</span>
+              <div class="prob-track"><div class="prob-fill" style="width: 25%; background: var(--marigold)"></div></div>
+              <div class="card-foot">
+                <span class="mono"><strong>$32,000</strong> · 25%</span>
+                <div style="display: flex; gap: 4px"><button class="action-chip">Won</button><button class="action-chip">Lost</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lane">
+            <div class="lane-head">
+              <span class="stage-pill" style="background: var(--coral); color: var(--ink)">Proposal</span>
+              <button class="action-chip">+ Add</button>
+            </div>
+            <div class="mono" style="font-size: 12px; color: var(--ink-muted)">$91,000 · Exp $47,900</div>
+            <div class="card late">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <strong>Onboarding Playbook</strong>
+                <span class="stage-pill" style="background: var(--raspberry); color: #fff">Late</span>
+              </div>
+              <span style="color: var(--ink-muted)">Clearwater Systems</span>
+              <div class="prob-track"><div class="prob-fill" style="width: 50%; background: var(--coral)"></div></div>
+              <div class="card-foot">
+                <span class="mono"><strong>$29,000</strong> · 50%</span>
+                <div style="display: flex; gap: 4px"><button class="action-chip">Won</button><button class="action-chip">Lost</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lane">
+            <div class="lane-head">
+              <span class="stage-pill" style="background: var(--cerulean); color: #fff">Negotiation</span>
+              <button class="action-chip">+ Add</button>
+            </div>
+            <div class="mono" style="font-size: 12px; color: var(--ink-muted)">$109,000 · Exp $83,950</div>
+            <div class="card">
+              <strong>Cold-Chain Expansion</strong>
+              <span style="color: var(--ink-muted)">Northstar Freight</span>
+              <div class="prob-track"><div class="prob-fill" style="width: 75%; background: var(--cerulean)"></div></div>
+              <div class="card-foot">
+                <span class="mono"><strong>$65,000</strong> · 75%</span>
+                <div style="display: flex; gap: 4px"><button class="action-chip">Won</button><button class="action-chip">Lost</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

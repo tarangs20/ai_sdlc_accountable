@@ -3,7 +3,7 @@
 ## Concerns
 
 1. **Offline Requirement vs. Google Fonts CDN**: `docs/intent.md` requires Accountable to work with no internet connection, while `.agents/skills/brand/SKILL.md` specifies `Instrument Sans`, `Instrument Serif`, and `JetBrains Mono` from Google Fonts. Loading fonts solely from a CDN will fall back to system fonts offline. **Mitigation**: Bundle the three font families locally in `frontend/` (e.g., via `@fontsource` packages or local `.woff2` assets) so brand typography renders identically offline.
-2. **Six Funnel Stages vs. Five Brand Accent Colors**: The brand palette defines five accent colors (`Sea Green`, `Marigold`, `Coral`, `Cerulean`, `Raspberry`), whereas the sales funnel displays six stages (`New`, `Qualified`, `Proposal`, `Negotiation`, `Won`, `Lost`). **Mitigation**: Use `Sea Green`, `Marigold`, `Coral`, and `Cerulean` for the four open stages in order, a darkened `Sea Green` (e.g., `#048A67` with white text) for `Won`, and `Raspberry` (`#EF476F`) for `Lost`.
+2. **Five Funnel Stages Mapped to Brand Colors**: The sales funnel displays five stages (`New`, `Qualified`, `Proposal`, `Negotiation`, `Won`; `Lost` is excluded from the funnel). **Color mapping**: Use `Sea Green` (`#06D6A0`), `Marigold` (`#FFC145`), `Coral` (`#F78C6B`), and `Cerulean` (`#118AB2`) for the four open stages in order, and a darkened `Sea Green` (`#047A5B` with white text) for `Won`. `Raspberry` (`#EF476F`) is reserved for overdue follow-ups, late deals, the `Lost` badge in tables/detail pages, and destructive actions.
 3. **Local Date Handling for Overdue Deals, Follow-ups, and Auto Close Dates**: "Overdue" follow-ups (`< today`), "Upcoming" follow-ups (`>= today`), late open deals (`close_date < today`), and automatic `close_date = today` on `Won`/`Lost` transitions all depend on the user's local calendar date. Storing `close_date` and `follow_up_date` as date-only values (`YYYY-MM-DD`) rather than UTC timestamps prevents midnight timezone shifts.
 4. **Pipeline Card Position Persistence**: Cards dropped anywhere in a column—including reordered within the same column—must retain their exact order after refresh. This requires a persisted `position` column on `deals` and atomic reorder updates on drop.
 5. **Cascade Deletion vs. Dual-Linked Activities**: An activity can link to both a contact and a deal. Under the agreed rules, deleting an organization cascade-deletes its contacts, deals, and all their activities; deleting a contact deletes its linked activities (even if also linked to a deal) and unlinks `main_contact_id` on deals; deleting a deal deletes its linked activities. Deletion confirmation dialogs must query exact affected counts from the backend before confirming.
@@ -64,8 +64,11 @@ Follows `.agents/skills/brand/SKILL.md`:
 - **Tone & Formatting**:
   - Plain business English, short labels, no jargon, no exclamation marks.
   - All money values formatted in USD (e.g., `$24,500`).
-- **Layout**:
-  - Desktop/laptop layout (`>= 1024px`) with a fixed left navigation sidebar (`Dashboard`, `Pipeline`, `Deals`, `Contacts`, `Organizations`) and a clean main content canvas.
+- **Layout (Chosen Direction: Mockup 2 — Split Command)**:
+  - Reference: `docs/mockups/mockup-2-split-command.html` (`.png`).
+  - Desktop/laptop layout (`>= 1024px`) with a floating top pill navigation bar (`Dashboard`, `Pipeline`, `Deals`, `Contacts`, `Organizations`) inside a rounded white header card (no top border).
+  - Dashboard uses a split hero combining KPI summary cards on the left with a vertically stacked, tapering trapezoid **5-stage sales funnel** (`New`, `Qualified`, `Proposal`, `Negotiation`, `Won`) on the right, followed by a 3-column row for monthly Revenue Won line chart, monthly Deals Won bar chart, and Follow-ups queue (plus Recent Activity).
+  - Pipeline uses a full-width rounded white board containing four open-stage columns (`New`, `Qualified`, `Proposal`, `Negotiation`), stage pills, probability progress bars on each card, board and column Value/Expected totals, late-deal highlights, and `Won`/`Lost` quick actions.
 
 ---
 
@@ -209,7 +212,7 @@ erDiagram
 JSON REST API under `/api`:
 
 - **Dashboard**:
-  - `GET /api/dashboard`: Returns KPI totals (open pipeline value, expected revenue, total won value/count), monthly won deals & revenue series, 6-stage funnel snapshot (count & value per stage), overdue & upcoming follow-ups (with contact/deal names), and recent activities (newest first).
+  - `GET /api/dashboard`: Returns KPI totals (open pipeline value, expected revenue, total won value/count), monthly won deals & revenue series, 5-stage funnel snapshot (`New`, `Qualified`, `Proposal`, `Negotiation`, `Won` — count & value per stage; `Lost` excluded), overdue & upcoming follow-ups (with contact/deal names), and recent activities (newest first).
 - **Organizations**:
   - `GET /api/organizations` (supports `?search=`, `?sort=`, `?dir=`)
   - `POST /api/organizations`
@@ -245,7 +248,7 @@ JSON REST API under `/api`:
    - **KPI Cards**: Open Pipeline Value, Expected Revenue (`SUM(value * probability / 100)` for open deals), Deals Won (count & value), Overdue Follow-ups count.
    - **Line Chart**: Won Revenue month by month.
    - **Bar Chart**: Deals Won count month by month.
-   - **Sales Funnel Visual**: Current snapshot of deal value (and deal count) across all six stages (`New`, `Qualified`, `Proposal`, `Negotiation`, `Won`, `Lost`).
+   - **Sales Funnel Visual**: Vertically stacked tapering trapezoid funnel showing a current snapshot of deal value (and deal count) across five stages (`New`, `Qualified`, `Proposal`, `Negotiation`, `Won`). `Lost` is excluded from the funnel and remains viewable in the Deals table.
    - **Follow-ups Panel**: Grouped into **Overdue** (`follow_up_date < today`, badged in Raspberry) and **Upcoming** (`follow_up_date >= today`). Each item shows the description, due date, linked contact/deal link, and a checkbox/button to mark it done immediately.
    - **Recent Activity Panel**: Latest activities and automatic stage changes, newest first.
 

@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accountable — Mockup 1: Executive Ledger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-page: #f0f4f5;
+        --bg-surface: #ffffff;
+        --ink: #073b4c;
+        --ink-muted: #4b6e7a;
+        --sea-green: #06d6a0;
+        --sea-green-text: #047a5b;
+        --sea-green-tint: #e3faf3;
+        --marigold: #ffc145;
+        --marigold-text: #8f6000;
+        --marigold-tint: #fff6df;
+        --coral: #f78c6b;
+        --coral-text: #b34320;
+        --coral-tint: #feede7;
+        --cerulean: #118ab2;
+        --cerulean-tint: #e4f4fa;
+        --raspberry: #ef476f;
+        --raspberry-text: #c2254b;
+        --raspberry-tint: #fde8ed;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg-page);
+        color: var(--ink);
+        font-family: "Instrument Sans", system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .serif {
+        font-family: "Instrument Serif", Georgia, serif;
+      }
+
+      .shell {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 236px;
+        background: var(--bg-surface);
+        padding: 28px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        flex-shrink: 0;
+      }
+
+      .brand-name {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-tag {
+        font-family: "Instrument Serif", Georgia, serif;
+        font-size: 15px;
+        color: var(--ink-muted);
+      }
+
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .nav-item {
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-weight: 500;
+        color: var(--ink-muted);
+      }
+
+      .nav-item.active {
+        background: var(--sea-green-tint);
+        color: var(--sea-green-text);
+        font-weight: 600;
+      }
+
+      .main {
+        flex: 1;
+        padding: 28px 34px 44px;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        margin-top: 4px;
+        color: var(--ink-muted);
+      }
+
+      .panel {
+        background: var(--bg-surface);
+        border-radius: 16px;
+        padding: 22px 24px;
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .kpi-card {
+        background: var(--bg-surface);
+        border-radius: 16px;
+        padding: 18px 20px;
+      }
+
+      .kpi-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .kpi-val {
+        margin-top: 8px;
+        font-size: 26px;
+        font-weight: 600;
+      }
+
+      .kpi-meta {
+        margin-top: 6px;
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .panel-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+
+      .funnel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .funnel-row {
+        display: grid;
+        grid-template-columns: 120px 1fr 120px;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .track {
+        height: 26px;
+        border-radius: 8px;
+        background: var(--bg-page);
+        overflow: hidden;
+      }
+
+      .fill {
+        height: 100%;
+        border-radius: 8px;
+      }
+
+      .item-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .item-row {
+        background: var(--bg-page);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .item-row.overdue {
+        background: var(--raspberry-tint);
+      }
+
+      .btn {
+        border: none;
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-weight: 600;
+        font-size: 13px;
+        background: var(--bg-surface);
+        color: var(--ink);
+      }
+
+      .btn-primary {
+        background: var(--sea-green);
+        color: var(--ink);
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .badge-late {
+        background: var(--raspberry);
+        color: #ffffff;
+      }
+
+      .pipeline-summary {
+        background: var(--bg-surface);
+        border-radius: 12px;
+        padding: 12px 18px;
+        display: flex;
+        gap: 24px;
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .col {
+        background: var(--bg-surface);
+        border-radius: 16px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .col-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        display: inline-block;
+      }
+
+      .col-totals {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--ink-muted);
+      }
+
+      .deal-card {
+        background: var(--bg-page);
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .deal-card.late {
+        background: var(--raspberry-tint);
+      }
+
+      .deal-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+      }
+
+      .pill-btn {
+        border: none;
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--bg-surface);
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div>
+          <div class="brand-name">Accountable</div>
+          <div class="brand-tag">Mockup 1 — Executive Ledger</div>
+        </div>
+        <nav class="nav">
+          <div class="nav-item active">Dashboard</div>
+          <div class="nav-item active">Pipeline</div>
+          <div class="nav-item">Deals</div>
+          <div class="nav-item">Contacts</div>
+          <div class="nav-item">Organizations</div>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <!-- DASHBOARD -->
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div class="header">
+            <div>
+              <h1>Dashboard</h1>
+              <div class="subtitle">Sales performance, pipeline health, and next follow-ups</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Open pipeline</div>
+              <div class="kpi-val mono">$360,500</div>
+              <div class="kpi-meta">9 active deals</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Expected revenue</div>
+              <div class="kpi-val mono">$163,650</div>
+              <div class="kpi-meta">Weighted by close probability</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Won revenue</div>
+              <div class="kpi-val mono">$239,500</div>
+              <div class="kpi-meta"><span class="mono">6</span> deals won</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Overdue follow-ups</div>
+              <div class="kpi-val mono" style="color: var(--raspberry-text)">3</div>
+              <div class="kpi-meta">Due before today</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-title">Revenue won by month</div>
+              <svg viewBox="0 0 520 190" width="100%" height="190">
+                <line x1="40" y1="30" x2="500" y2="30" stroke="#E5ECEF" stroke-dasharray="3 3" />
+                <line x1="40" y1="85" x2="500" y2="85" stroke="#E5ECEF" stroke-dasharray="3 3" />
+                <line x1="40" y1="140" x2="500" y2="140" stroke="#E5ECEF" stroke-dasharray="3 3" />
+                <polyline
+                  fill="none"
+                  stroke="#06D6A0"
+                  stroke-width="3.5"
+                  points="65,120 150,70 235,98 320,52 405,64 485,42"
+                />
+                <circle cx="65" cy="120" r="5" fill="#073B4C" />
+                <circle cx="150" cy="70" r="5" fill="#073B4C" />
+                <circle cx="235" cy="98" r="5" fill="#073B4C" />
+                <circle cx="320" cy="52" r="5" fill="#073B4C" />
+                <circle cx="405" cy="64" r="5" fill="#073B4C" />
+                <circle cx="485" cy="42" r="5" fill="#073B4C" />
+                <text x="55" y="168" fill="#4B6E7A" font-size="12">Jul</text>
+                <text x="140" y="168" fill="#4B6E7A" font-size="12">Aug</text>
+                <text x="225" y="168" fill="#4B6E7A" font-size="12">Sep</text>
+                <text x="310" y="168" fill="#4B6E7A" font-size="12">Oct</text>
+                <text x="395" y="168" fill="#4B6E7A" font-size="12">Nov</text>
+                <text x="475" y="168" fill="#4B6E7A" font-size="12">Dec</text>
+              </svg>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">Deals won by month</div>
+              <svg viewBox="0 0 520 190" width="100%" height="190">
+                <line x1="40" y1="30" x2="500" y2="30" stroke="#E5ECEF" stroke-dasharray="3 3" />
+                <line x1="40" y1="85" x2="500" y2="85" stroke="#E5ECEF" stroke-dasharray="3 3" />
+                <line x1="40" y1="140" x2="500" y2="140" stroke="#E5ECEF" stroke-dasharray="3 3" />
+                <rect x="52" y="100" width="38" height="40" rx="6" fill="#118AB2" />
+                <rect x="137" y="60" width="38" height="80" rx="6" fill="#118AB2" />
+                <rect x="222" y="100" width="38" height="40" rx="6" fill="#118AB2" />
+                <rect x="307" y="60" width="38" height="80" rx="6" fill="#118AB2" />
+                <rect x="392" y="100" width="38" height="40" rx="6" fill="#118AB2" />
+                <rect x="472" y="40" width="38" height="100" rx="6" fill="#118AB2" />
+                <text x="58" y="168" fill="#4B6E7A" font-size="12">Jul</text>
+                <text x="143" y="168" fill="#4B6E7A" font-size="12">Aug</text>
+                <text x="228" y="168" fill="#4B6E7A" font-size="12">Sep</text>
+                <text x="313" y="168" fill="#4B6E7A" font-size="12">Oct</text>
+                <text x="398" y="168" fill="#4B6E7A" font-size="12">Nov</text>
+                <text x="478" y="168" fill="#4B6E7A" font-size="12">Dec</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Sales funnel (all 6 stages)</div>
+            <div class="funnel">
+              <div class="funnel-row">
+                <div><strong>New</strong> <span class="mono" style="color: var(--ink-muted)">(2)</span></div>
+                <div class="track"><div class="fill" style="width: 19%; background: var(--sea-green)"></div></div>
+                <div class="mono" style="text-align: right; font-weight: 600">$45,000</div>
+              </div>
+              <div class="funnel-row">
+                <div><strong>Qualified</strong> <span class="mono" style="color: var(--ink-muted)">(2)</span></div>
+                <div class="track"><div class="fill" style="width: 22%; background: var(--marigold)"></div></div>
+                <div class="mono" style="text-align: right; font-weight: 600">$53,500</div>
+              </div>
+              <div class="funnel-row">
+                <div><strong>Proposal</strong> <span class="mono" style="color: var(--ink-muted)">(3)</span></div>
+                <div class="track"><div class="fill" style="width: 38%; background: var(--coral)"></div></div>
+                <div class="mono" style="text-align: right; font-weight: 600">$91,000</div>
+              </div>
+              <div class="funnel-row">
+                <div><strong>Negotiation</strong> <span class="mono" style="color: var(--ink-muted)">(2)</span></div>
+                <div class="track"><div class="fill" style="width: 46%; background: var(--cerulean)"></div></div>
+                <div class="mono" style="text-align: right; font-weight: 600">$109,000</div>
+              </div>
+              <div class="funnel-row">
+                <div><strong>Won</strong> <span class="mono" style="color: var(--ink-muted)">(6)</span></div>
+                <div class="track"><div class="fill" style="width: 100%; background: var(--sea-green-text)"></div></div>
+                <div class="mono" style="text-align: right; font-weight: 600">$239,500</div>
+              </div>
+              <div class="funnel-row">
+                <div><strong>Lost</strong> <span class="mono" style="color: var(--ink-muted)">(2)</span></div>
+                <div class="track"><div class="fill" style="width: 17%; background: var(--raspberry)"></div></div>
+                <div class="mono" style="text-align: right; font-weight: 600">$41,500</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-title">Follow-ups</div>
+              <div class="item-list">
+                <div class="item-row overdue">
+                  <div>
+                    <div style="font-weight: 600">Reviewed cold-chain SLA requirements</div>
+                    <div class="mono" style="font-size: 12px; color: var(--raspberry-text)">
+                      Overdue: Dec 21, 2026 — Cold-Chain Expansion
+                    </div>
+                  </div>
+                  <button class="btn">Mark done</button>
+                </div>
+                <div class="item-row">
+                  <div>
+                    <div style="font-weight: 600">Walked through weekly store demand mockup</div>
+                    <div class="mono" style="font-size: 12px; color: var(--ink-muted)">
+                      Upcoming: Dec 25, 2026 — Storefront Demand Forecast
+                    </div>
+                  </div>
+                  <button class="btn">Mark done</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">Recent activity</div>
+              <div class="item-list">
+                <div class="item-row">
+                  <div>
+                    <div style="font-weight: 600">Cold-Chain Expansion</div>
+                    <div>Moved from Proposal to Negotiation</div>
+                  </div>
+                  <div class="mono" style="font-size: 12px; color: var(--ink-muted)">Dec 19</div>
+                </div>
+                <div class="item-row">
+                  <div>
+                    <div style="font-weight: 600">Patient Scheduling Upgrade</div>
+                    <div>Moved from Negotiation to Won</div>
+                  </div>
+                  <div class="mono" style="font-size: 12px; color: var(--ink-muted)">Dec 21</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PIPELINE -->
+        <section style="display: flex; flex-direction: column; gap: 18px">
+          <div class="header">
+            <div>
+              <h1>Pipeline</h1>
+              <div class="subtitle">Drag deals between stages or reorder within a column</div>
+            </div>
+            <div class="pipeline-summary">
+              <div>
+                <div style="font-size: 12px; color: var(--ink-muted)">Total open value</div>
+                <div class="mono" style="font-size: 20px; font-weight: 700">$298,500</div>
+              </div>
+              <div>
+                <div style="font-size: 12px; color: var(--ink-muted)">Expected revenue</div>
+                <div class="mono" style="font-size: 20px; font-weight: 700; color: var(--sea-green-text)">
+                  $152,075
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="board">
+            <div class="col">
+              <div class="col-top">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <span class="dot" style="background: var(--sea-green)"></span>
+                  <strong>New</strong>
+                </div>
+                <button class="pill-btn">+ Add</button>
+              </div>
+              <div class="col-totals">
+                <span>Value: <strong class="mono">$45,000</strong></span>
+                <span>Expected: <strong class="mono">$4,500</strong></span>
+              </div>
+              <div class="deal-card">
+                <div style="font-weight: 600">Corrugated Box Portal</div>
+                <div style="color: var(--ink-muted)">Meridian Packaging</div>
+                <div style="display: flex; justify-content: space-between" class="mono">
+                  <strong>$27,000</strong><span>10%</span>
+                </div>
+                <div class="deal-actions">
+                  <span class="mono" style="color: var(--ink-muted)">Feb 13, 2027</span>
+                  <div style="display: flex; gap: 4px">
+                    <button class="pill-btn">Won</button>
+                    <button class="pill-btn">Lost</button>
+                  </div>
+                </div>
+              </div>
+              <div class="deal-card late">
+                <div style="display: flex; justify-content: space-between; align-items: center">
+                  <strong>Solar Fleet Monitoring</strong>
+                  <span class="badge badge-late">Late</span>
+                </div>
+                <div style="color: var(--ink-muted)">Summit Solar Co</div>
+                <div style="display: flex; justify-content: space-between" class="mono">
+                  <strong>$18,000</strong><span>10%</span>
+                </div>
+                <div class="deal-actions">
+                  <span class="mono" style="color: var(--raspberry-text)">Dec 21, 2026</span>
+                  <div style="display: flex; gap: 4px">
+                    <button class="pill-btn">Won</button>
+                    <button class="pill-btn">Lost</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="col-top">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <span class="dot" style="background: var(--marigold)"></span>
+                  <strong>Qualified</strong>
+                </div>
+                <button class="pill-btn">+ Add</button>
+              </div>
+              <div class="col-totals">
+                <span>Value: <strong class="mono">$53,500</strong></span>
+                <span>Expected: <strong class="mono">$13,375</strong></span>
+              </div>
+              <div class="deal-card">
+                <div style="font-weight: 600">Commercial Solar Estimator</div>
+                <div style="color: var(--ink-muted)">Summit Solar Co</div>
+                <div style="display: flex; justify-content: space-between" class="mono">
+                  <strong>$32,000</strong><span>25%</span>
+                </div>
+                <div class="deal-actions">
+                  <span class="mono" style="color: var(--ink-muted)">Jan 30, 2027</span>
+                  <div style="display: flex; gap: 4px">
+                    <button class="pill-btn">Won</button>
+                    <button class="pill-btn">Lost</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="col-top">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <span class="dot" style="background: var(--coral)"></span>
+                  <strong>Proposal</strong>
+                </div>
+                <button class="pill-btn">+ Add</button>
+              </div>
+              <div class="col-totals">
+                <span>Value: <strong class="mono">$91,000</strong></span>
+                <span>Expected: <strong class="mono">$47,900</strong></span>
+              </div>
+              <div class="deal-card">
+                <div style="font-weight: 600">Storefront Demand Forecast</div>
+                <div style="color: var(--ink-muted)">Brightleaf Grocers</div>
+                <div style="display: flex; justify-content: space-between" class="mono">
+                  <strong>$38,000</strong><span>50%</span>
+                </div>
+                <div class="deal-actions">
+                  <span class="mono" style="color: var(--ink-muted)">Jan 13, 2027</span>
+                  <div style="display: flex; gap: 4px">
+                    <button class="pill-btn">Won</button>
+                    <button class="pill-btn">Lost</button>
+                  </div>
+                </div>
+              </div>
+              <div class="deal-card late">
+                <div style="display: flex; justify-content: space-between; align-items: center">
+                  <strong>Onboarding Playbook</strong>
+                  <span class="badge badge-late">Late</span>
+                </div>
+                <div style="color: var(--ink-muted)">Clearwater Systems</div>
+                <div style="display: flex; justify-content: space-between" class="mono">
+                  <strong>$29,000</strong><span>50%</span>
+                </div>
+                <div class="deal-actions">
+                  <span class="mono" style="color: var(--raspberry-text)">Dec 16, 2026</span>
+                  <div style="display: flex; gap: 4px">
+                    <button class="pill-btn">Won</button>
+                    <button class="pill-btn">Lost</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="col-top">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <span class="dot" style="background: var(--cerulean)"></span>
+                  <strong>Negotiation</strong>
+                </div>
+                <button class="pill-btn">+ Add</button>
+              </div>
+              <div class="col-totals">
+                <span>Value: <strong class="mono">$109,000</strong></span>
+                <span>Expected: <strong class="mono">$83,950</strong></span>
+              </div>
+              <div class="deal-card">
+                <div style="font-weight: 600">Cold-Chain Expansion</div>
+                <div style="color: var(--ink-muted)">Northstar Freight</div>
+                <div style="display: flex; justify-content: space-between" class="mono">
+                  <strong>$65,000</strong><span>75%</span>
+                </div>
+                <div class="deal-actions">
+                  <span class="mono" style="color: var(--ink-muted)">Jan 4, 2027</span>
+                  <div style="display: flex; gap: 4px">
+                    <button class="pill-btn">Won</button>
+                    <button class="pill-btn">Lost</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
