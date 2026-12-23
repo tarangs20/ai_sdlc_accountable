@@ -203,7 +203,8 @@ erDiagram
 - **Organization delete**: Cascade-deletes all linked Contacts, all linked Deals, and all Activities linked to those Contacts or Deals.
 - **Contact delete**: Deletes all Activities linked to that Contact, and unlinks (`main_contact_id = NULL`) any Deals that referenced it (Deals remain intact).
 - **Deal delete**: Deletes all Activities linked to that Deal.
-- **Confirmation Dialogs**: Before executing a delete, the UI fetches exact impact counts and displays them (e.g., *"Deleting this organization will also delete 3 contacts, 2 deals, and 7 activities."*).
+- **Activity delete**: Deletes that activity record.
+- **Confirmation Dialogs**: Before executing a delete, the UI asks for confirmation. For organizations, contacts, and deals, it fetches exact impact counts and displays them (e.g., *"Deleting this organization will also delete 3 contacts, 2 deals, and 7 activities."*). For individual activities, a simple confirmation dialog asks before deleting.
 
 ---
 
@@ -228,7 +229,7 @@ JSON REST API under `/api`:
   - `GET /api/contacts/{id}/delete-impact` -> `{ deals_unlinked, activities }`
   - `DELETE /api/contacts/{id}`
 - **Deals**:
-  - `GET /api/deals` (supports `?search=`, `?stage=`, `?sort=`, `?dir=`)
+  - `GET /api/deals` (supports `?search=`, `?stage=`, `?sort=`, `?dir=`; `close_date` sorts with `NULL` values last)
   - `POST /api/deals` (accepts optional `stage`, places new deal at end of column unless specified)
   - `GET /api/deals/{id}` (includes organization, main contact, and newest-first activities)
   - `PATCH /api/deals/{id}` (handles stage change side effects: probability reset, auto close date on Won/Lost, stage-change activity)
@@ -258,10 +259,10 @@ JSON REST API under `/api`:
 
 3. **Contacts** (`/contacts`, `/contacts/:id`)
    - Searchable, sortable table (`Name`, `Status`, `Organization`, `Email`, `Phone`, `Job Title`) with a status filter (`All`, `Lead`, `Qualified`, `Customer`), Add button, row Edit & Delete actions.
-   - Detail page: Contact details, link to Organization, "Log Activity" form, and newest-first timeline with Edit/Delete and follow-up done toggle.
+   - Detail page: Contact details, link to Organization, "Log Activity" form, and newest-first timeline with Edit, confirm-before-Delete, and follow-up done toggle.
 
 4. **Deals** (`/deals`, `/deals/:id`)
-   - Searchable, sortable table (`Name`, `Organization`, `Stage`, `Value`, `Probability`, `Close Date`), Add button, row Edit & Delete actions. Late open deals display a clear Raspberry badge/highlight.
+   - Searchable, sortable table (`Name`, `Organization`, `Stage`, `Value`, `Probability`, `Close Date`), Add button, row Edit & Delete actions. Late open deals display a clear Raspberry badge/highlight. Sorting by `Close Date` keeps deals with no close date (`NULL`) last so late deals float to the top.
    - Detail page: Deal details, Organization and Main Contact links, quick-action buttons to mark `Won` or `Lost` from any stage, "Log Activity" form (pre-selecting `main_contact_id` when present so the activity appears on both timelines), and newest-first timeline including automatic stage-change entries.
 
 5. **Pipeline** (`/pipeline`)

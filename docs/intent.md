@@ -18,7 +18,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted: deleting an organization cascade-deletes its linked contacts, deals, and their activities; deleting a contact deletes its linked activities and unlinks it from any deals; deleting a deal deletes its linked activities. Confirmation dialogs show the exact counts of affected records.
 
-From any contact or deal you can log an activity (a note, call or email) and give it a follow-up date. A follow-up shows on the dashboard as a task until it's marked done. Activities can be edited and deleted too. When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself.
+From any contact or deal you can log an activity (a note, call or email) and give it a follow-up date. A follow-up shows on the dashboard as a task until it's marked done. Activities can be edited and deleted too (deleting an activity asks for confirmation first). When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself.
 
 ### Four kinds of record
 
