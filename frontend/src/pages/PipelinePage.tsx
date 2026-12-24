@@ -78,7 +78,7 @@ function DealCardContent({
           className="prob-fill"
           style={{
             width: `${Math.max(0, Math.min(100, deal.probability))}%`,
-            backgroundColor: late ? 'var(--raspberry)' : STAGE_COLORS[deal.stage],
+            backgroundColor: STAGE_COLORS[deal.stage],
           }}
         />
       </div>

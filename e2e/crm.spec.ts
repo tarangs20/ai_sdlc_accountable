@@ -61,9 +61,9 @@ test.describe('Accountable MVP end-to-end', () => {
     await expect(page.getByText('Recent activity')).toBeVisible();
 
     const funnel = page.getByLabel('Sales funnel');
-    await expect(funnel.getByText('New', { exact: true })).toBeVisible();
-    await expect(funnel.getByText('Won', { exact: true })).toBeVisible();
-    await expect(funnel.getByText('Lost')).toHaveCount(0);
+    await expect(funnel.getByText(/^New \(\d+\)$/)).toBeVisible();
+    await expect(funnel.getByText(/^Won \(\d+\)$/)).toBeVisible();
+    await expect(funnel.getByText(/Lost/)).toHaveCount(0);
 
     // Confirm no horizontal overflow at 1024px laptop width on Dashboard
     await page.setViewportSize({ width: 1024, height: 768 });

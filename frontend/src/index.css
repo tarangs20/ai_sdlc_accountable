@@ -535,24 +535,23 @@ button {
 
 .funnel-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 128px;
+  grid-template-columns: minmax(0, 1fr) 88px;
   gap: 12px;
   align-items: center;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .funnel-legend {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  height: 220px;
+  padding: 0;
 }
 
 .funnel-legend-row {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: flex-start;
 }
 
 .charts-split {
@@ -565,7 +564,12 @@ button {
 .task-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bg-subtle) transparent;
 }
 
 .task-group-label {
@@ -577,11 +581,11 @@ button {
 .task-row {
   background-color: var(--bg-page);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .task-row.overdue {
@@ -652,6 +656,14 @@ button {
   gap: 8px;
 }
 
+.lane-head .action-chip {
+  background-color: var(--bg-surface);
+}
+
+.lane-head .action-chip:hover {
+  background-color: var(--bg-subtle);
+}
+
 .stage-pill {
   display: inline-flex;
   align-items: center;
@@ -708,7 +720,7 @@ button {
 }
 
 .deal-card.late .prob-track {
-  background-color: #f8cbd6;
+  background-color: rgba(255, 255, 255, 0.78);
 }
 
 .prob-fill {
@@ -866,7 +878,7 @@ button {
   }
 
   .funnel-wrap {
-    grid-template-columns: minmax(0, 1fr) 104px;
+    grid-template-columns: minmax(0, 1fr) 76px;
     gap: 8px;
   }
 

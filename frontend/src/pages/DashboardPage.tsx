@@ -26,7 +26,7 @@ import {
   formatDateTime,
 } from '../format';
 
-const FUNNEL_GEOMETRY_WEIGHTS = [100, 84, 68, 54, 42];
+const FUNNEL_GEOMETRY_WEIGHTS = [100, 88, 76, 64, 52];
 
 export function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -99,7 +99,7 @@ export function DashboardPage() {
             </div>
             <div className="mini-stat">
               <div className="stat-label">
-                Won revenue (<span className="mono">{data.kpis.won_deals_count}</span> deals)
+                Won revenue ({data.kpis.won_deals_count} deals)
               </div>
               <div className="stat-num">{formatCurrency(data.kpis.won_deals_value)}</div>
               <div className="stat-meta">Closed won total</div>
@@ -118,9 +118,9 @@ export function DashboardPage() {
             <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>Current deal value</span>
           </div>
           <div className="funnel-wrap">
-            <div style={{ width: '100%', height: 228 }}>
+            <div style={{ width: '100%', height: 220 }}>
               <ResponsiveContainer>
-                <FunnelChart margin={{ top: 6, right: 6, bottom: 6, left: 6 }}>
+                <FunnelChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                   <Tooltip
                     formatter={(_val, _name, item) => {
                       const row = item?.payload as (typeof funnelStages)[number] | undefined;
@@ -139,8 +139,9 @@ export function DashboardPage() {
                     dataKey="displayWeight"
                     data={funnelStages}
                     isAnimationActive={false}
+                    lastShapeType="rectangle"
                     stroke="#FFFFFF"
-                    strokeWidth={3}
+                    strokeWidth={4}
                   >
                     {funnelStages.map((entry) => (
                       <Cell key={entry.stage} fill={entry.fill} />
@@ -163,7 +164,7 @@ export function DashboardPage() {
                             textAnchor="middle"
                             dominantBaseline="central"
                             fill={entry.textFill}
-                            fontSize={12}
+                            fontSize={12.5}
                             fontWeight={700}
                           >
                             {entry.pillLabel}
@@ -177,11 +178,13 @@ export function DashboardPage() {
             </div>
             <div className="funnel-legend" aria-label="Funnel stage values">
               {funnelStages.map((entry) => (
-                <div key={entry.stage} className="funnel-legend-row">
-                  <span style={{ fontSize: 11, color: 'var(--ink-muted)', fontWeight: 600 }}>
-                    {entry.stage}
-                  </span>
-                  <span className="mono" style={{ fontSize: 13, fontWeight: 600 }}>
+                <div
+                  key={entry.stage}
+                  className="funnel-legend-row"
+                  title={entry.stage}
+                  aria-label={`${entry.stage}: ${formatCurrency(entry.value)}`}
+                >
+                  <span className="mono" style={{ fontSize: 13.5, fontWeight: 600 }}>
                     {formatCurrency(entry.value)}
                   </span>
                 </div>
@@ -199,7 +202,7 @@ export function DashboardPage() {
           </div>
           <div style={{ width: '100%', height: 220 }}>
             <ResponsiveContainer>
-              <LineChart data={data.monthly_won} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+              <LineChart data={data.monthly_won} margin={{ top: 8, right: 18, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="#E5ECEF" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="label"
@@ -226,10 +229,11 @@ export function DashboardPage() {
                   itemStyle={{ color: '#FFFFFF' }}
                 />
                 <Line
-                  type="monotone"
+                  type="linear"
                   dataKey="revenue_won"
                   stroke="#06D6A0"
                   strokeWidth={3}
+                  isAnimationActive={false}
                   dot={{ r: 4, fill: '#073B4C', strokeWidth: 0 }}
                   activeDot={{ r: 6, fill: '#06D6A0' }}
                 />
@@ -244,7 +248,7 @@ export function DashboardPage() {
           </div>
           <div style={{ width: '100%', height: 220 }}>
             <ResponsiveContainer>
-              <BarChart data={data.monthly_won} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+              <BarChart data={data.monthly_won} margin={{ top: 8, right: 18, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="#E5ECEF" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="label"
@@ -270,7 +274,13 @@ export function DashboardPage() {
                   }}
                   itemStyle={{ color: '#FFFFFF' }}
                 />
-                <Bar dataKey="deals_won" fill="#118AB2" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar
+                  dataKey="deals_won"
+                  fill="#118AB2"
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={36}
+                  isAnimationActive={false}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -406,7 +416,11 @@ function FollowUpRow({
             </Link>
           )}
           {item.contact_id && item.contact_name && (
-            <Link to={`/contacts/${item.contact_id}`} className="row-link">
+            <Link
+              to={`/contacts/${item.contact_id}`}
+              className="row-link"
+              style={{ fontWeight: 500, color: 'var(--ink-muted)' }}
+            >
               {item.contact_name}
             </Link>
           )}

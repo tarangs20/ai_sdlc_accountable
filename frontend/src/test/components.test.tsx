@@ -266,9 +266,10 @@ describe('DashboardPage', () => {
     expect(screen.getByText('$55,000')).toBeInTheDocument();
     expect(screen.getByText('$100,000')).toBeInTheDocument();
     const funnelSection = screen.getByLabelText('Sales funnel');
-    expect(within(funnelSection).getByText('New')).toBeInTheDocument();
-    expect(within(funnelSection).getByText('Won')).toBeInTheDocument();
+    expect(within(funnelSection).getByLabelText('New: $20,000')).toBeInTheDocument();
+    expect(within(funnelSection).getByLabelText('Won: $80,000')).toBeInTheDocument();
     expect(within(funnelSection).queryByText('Lost')).not.toBeInTheDocument();
+    expect(within(funnelSection).queryByLabelText(/^Lost:/)).not.toBeInTheDocument();
     expect(screen.getByText('Overdue (1)')).toBeInTheDocument();
     expect(screen.getByText('Upcoming (1)')).toBeInTheDocument();
     expect(screen.getByText('Stage change')).toBeInTheDocument();
