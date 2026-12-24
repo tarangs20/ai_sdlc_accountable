@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -36,9 +36,22 @@ function dealSchema(record?: Deal) {
   return z
     .object({
       name: z.string().trim().min(1, "Enter a name"),
-      organization_id: link(record !== undefined && record.organization_id === null, "Choose an organization"),
-      main_contact_id: link(record !== undefined && record.main_contact_id === null, "Choose a main contact"),
-      stage: z.enum(["new", "qualified", "proposal", "negotiation", "won", "lost"]),
+      organization_id: link(
+        record !== undefined && record.organization_id === null,
+        "Choose an organization",
+      ),
+      main_contact_id: link(
+        record !== undefined && record.main_contact_id === null,
+        "Choose a main contact",
+      ),
+      stage: z.enum([
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
+      ]),
       value: z
         .string()
         .transform((text) => text.replace(/[$,\s]/g, ""))
@@ -78,7 +91,15 @@ export function DealForm(props: Props) {
   useCloseIfUnreadable([meta, contacts, organizations], props.onClose);
 
   if (!meta.data || !contacts.data || !organizations.data) return null;
-  return <LoadedDealForm {...props} meta={meta.data} contacts={contacts.data} organizations={organizations.data} />;
+
+  return (
+    <LoadedDealForm
+      {...props}
+      meta={meta.data}
+      contacts={contacts.data}
+      organizations={organizations.data}
+    />
+  );
 }
 
 function LoadedDealForm({
@@ -91,11 +112,19 @@ function LoadedDealForm({
   meta,
   contacts,
   organizations,
-}: Props & { meta: Meta; contacts: ContactRow[]; organizations: OrganizationRow[] }) {
+}: Props & {
+  meta: Meta;
+  contacts: ContactRow[];
+  organizations: OrganizationRow[];
+}) {
   const save = useSaveDeal(record?.id);
-  const [adding, setAdding] = useState<{ kind: "organization" | "contact"; name: string } | null>(null);
+  const [adding, setAdding] = useState<{
+    kind: "organization" | "contact";
+    name: string;
+  } | null>(null);
 
-  const usualProbability = (stage: Stage) => meta.stages.find((item) => item.key === stage)?.probability;
+  const usualProbability = (stage: Stage) =>
+    meta.stages.find((item) => item.key === stage)?.probability;
 
   const startStage = record?.stage ?? defaultStage ?? "new";
   const lastStage = useRef<Stage>(startStage);
@@ -103,7 +132,8 @@ function LoadedDealForm({
   const startOrganization =
     record?.organization_id ??
     defaultOrganizationId ??
-    contacts.find((contact) => contact.id === defaultContactId)?.organization_id ??
+    contacts.find((contact) => contact.id === defaultContactId)
+      ?.organization_id ??
     null;
 
   const {
@@ -113,7 +143,6 @@ function LoadedDealForm({
     setError,
     getValues,
     setValue,
-    watch,
     clearErrors,
     formState: { errors },
   } = useForm<Input, unknown, Output>({
@@ -121,32 +150,58 @@ function LoadedDealForm({
     defaultValues: {
       name: record?.name ?? "",
       organization_id: record ? record.organization_id : startOrganization,
-      main_contact_id: record ? record.main_contact_id : (defaultContactId ?? null),
+      main_contact_id: record
+        ? record.main_contact_id
+        : (defaultContactId ?? null),
       stage: startStage,
       value: record ? String(record.value) : "",
-      probability: String(record?.probability ?? usualProbability(startStage) ?? ""),
+      probability: String(
+        record?.probability ?? usualProbability(startStage) ?? "",
+      ),
       close_date: record?.close_date ?? (isOpen(startStage) ? "" : todayIso()),
     },
   });
 
-  const organizationId = watch("organization_id");
+  const organizationId = useWatch({ control, name: "organization_id" });
+  const mainContactId = useWatch({ control, name: "main_contact_id" });
 
   const contactOptions = useMemo(() => {
     const narrowed =
-      organizationId === null ? contacts : contacts.filter((contact) => contact.organization_id === organizationId);
-    return narrowed.map((contact) => ({ id: contact.id, name: contact.name, hint: contact.organization_name }));
+      organizationId === null
+        ? contacts
+        : contacts.filter(
+            (contact) => contact.organization_id === organizationId,
+          );
+    return narrowed.map((contact) => ({
+      id: contact.id,
+      name: contact.name,
+      hint: contact.organization_name,
+    }));
   }, [contacts, organizationId]);
 
-  const selectedContact = contacts.find((contact) => contact.id === watch("main_contact_id"));
+  const selectedContact = contacts.find(
+    (contact) => contact.id === mainContactId,
+  );
   const pickerContacts =
-    selectedContact && !contactOptions.some((option) => option.id === selectedContact.id)
-      ? [...contactOptions, { id: selectedContact.id, name: selectedContact.name, hint: selectedContact.organization_name }]
+    selectedContact &&
+    !contactOptions.some((option) => option.id === selectedContact.id)
+      ? [
+          ...contactOptions,
+          {
+            id: selectedContact.id,
+            name: selectedContact.name,
+            hint: selectedContact.organization_name,
+          },
+        ]
       : contactOptions;
 
   function changeStage(stage: Stage) {
     const backToStart = record?.stage === stage;
-    const probability = backToStart ? record.probability : usualProbability(stage);
-    if (probability !== undefined) setValue("probability", String(probability), { shouldValidate: true });
+    const probability = backToStart
+      ? record.probability
+      : usualProbability(stage);
+    if (probability !== undefined)
+      setValue("probability", String(probability), { shouldValidate: true });
 
     // The date only changes on the way into or out of Won and Lost. Moving between
     // open stages leaves it alone, along with anything typed into it.
@@ -180,8 +235,16 @@ function LoadedDealForm({
     }
   }
 
-  const organizationPlaceholder = record && record.organization_id === null ? "None" : "Choose an organization";
-  const contactPlaceholder = record && record.main_contact_id === null ? "None" : "Choose a main contact";
+  const organizationPlaceholder =
+    record && record.organization_id === null
+      ? "None"
+      : "Choose an organization";
+  const contactPlaceholder =
+    record && record.main_contact_id === null
+      ? "None"
+      : "Choose a main contact";
+
+  const stageField = register("stage");
 
   return (
     <FormDialog
@@ -192,10 +255,19 @@ function LoadedDealForm({
       onSubmit={handleSubmit(submit)}
     >
       <Field label="Name" htmlFor="deal-name" error={errors.name?.message}>
-        <input id="deal-name" className="input" aria-invalid={!!errors.name} {...register("name")} />
+        <input
+          id="deal-name"
+          className="input"
+          aria-invalid={!!errors.name}
+          {...register("name")}
+        />
       </Field>
       <div className="grid grid-cols-2 gap-3.5">
-        <Field label="Organization" htmlFor="deal-organization" error={errors.organization_id?.message}>
+        <Field
+          label="Organization"
+          htmlFor="deal-organization"
+          error={errors.organization_id?.message}
+        >
           <Controller
             control={control}
             name="organization_id"
@@ -217,12 +289,16 @@ function LoadedDealForm({
             )}
           />
         </Field>
-        <Field label="Main contact" htmlFor="deal-contact" error={errors.main_contact_id?.message}>
+        <Field
+          label="Main contact"
+          htmlFor="deal-contact"
+          error={errors.main_contact_id?.message}
+        >
           <RecordPicker
             id="deal-contact"
             label="Main contact"
             noun="contact"
-            value={watch("main_contact_id")}
+            value={mainContactId}
             options={pickerContacts}
             placeholder={contactPlaceholder}
             invalid={!!errors.main_contact_id}
@@ -234,7 +310,11 @@ function LoadedDealForm({
           <select
             id="deal-stage"
             className="input"
-            {...register("stage", { onChange: (event) => changeStage(event.target.value as Stage) })}
+            {...stageField}
+            onChange={(event) => {
+              stageField.onChange(event);
+              changeStage(event.target.value as Stage);
+            }}
           >
             {STAGES.map((stage) => (
               <option key={stage} value={stage}>
@@ -252,7 +332,11 @@ function LoadedDealForm({
             {...register("value")}
           />
         </Field>
-        <Field label="Probability" htmlFor="deal-probability" error={errors.probability?.message}>
+        <Field
+          label="Probability"
+          htmlFor="deal-probability"
+          error={errors.probability?.message}
+        >
           <input
             id="deal-probability"
             inputMode="numeric"
@@ -261,7 +345,11 @@ function LoadedDealForm({
             {...register("probability")}
           />
         </Field>
-        <Field label="Close date" htmlFor="deal-close-date" error={errors.close_date?.message}>
+        <Field
+          label="Close date"
+          htmlFor="deal-close-date"
+          error={errors.close_date?.message}
+        >
           <input
             id="deal-close-date"
             type="date"

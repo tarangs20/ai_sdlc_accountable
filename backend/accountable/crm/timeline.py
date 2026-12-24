@@ -3,7 +3,16 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, Connection, Select, func, literal, or_, select, union_all
+from sqlalchemy import (
+    ColumnElement,
+    Connection,
+    Select,
+    func,
+    literal,
+    or_,
+    select,
+    union_all,
+)
 
 from accountable.crm.rules import STAGE_NAMES
 from accountable.crm.tables import activities, contacts, deals, stage_changes
@@ -12,12 +21,14 @@ DEFAULT_LIMIT = 50
 
 # Both joins are spelled out. Left to guess, SQLAlchemy can reach deals through
 # the contact's deals instead of the activity's own deal.
-activities_with_names = activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
-    deals, activities.c.deal_id == deals.c.id
-)
+activities_with_names = activities.outerjoin(
+    contacts, activities.c.contact_id == contacts.c.id
+).outerjoin(deals, activities.c.deal_id == deals.c.id)
 
 
-def _merged(activity_scope: ColumnElement[bool], change_scope: ColumnElement[bool]) -> Select:
+def _merged(
+    activity_scope: ColumnElement[bool], change_scope: ColumnElement[bool]
+) -> Select:
     from_activities = (
         select(
             literal("activity").label("kind"),
@@ -61,7 +72,9 @@ def _merged(activity_scope: ColumnElement[bool], change_scope: ColumnElement[boo
 
 def _entry(row: Any) -> dict[str, Any]:
     if row.kind == "stage_change":
-        description = f"Moved from {STAGE_NAMES[row.from_stage]} to {STAGE_NAMES[row.to_stage]}"
+        description = (
+            f"Moved from {STAGE_NAMES[row.from_stage]} to {STAGE_NAMES[row.to_stage]}"
+        )
     else:
         description = row.description
     if row.deal_id is not None:
@@ -104,26 +117,42 @@ def _page(conn: Connection, merged: Select, limit: int, offset: int) -> dict[str
 
 
 def for_deal(conn: Connection, deal_id: int, limit: int, offset: int) -> dict[str, Any]:
-    merged = _merged(activities.c.deal_id == deal_id, stage_changes.c.deal_id == deal_id)
+    merged = _merged(
+        activities.c.deal_id == deal_id, stage_changes.c.deal_id == deal_id
+    )
     return _page(conn, merged, limit, offset)
 
 
-def for_contact(conn: Connection, contact_id: int, limit: int, offset: int) -> dict[str, Any]:
+def for_contact(
+    conn: Connection, contact_id: int, limit: int, offset: int
+) -> dict[str, Any]:
     their_deals = select(deals.c.id).where(deals.c.main_contact_id == contact_id)
     merged = _merged(
-        or_(activities.c.contact_id == contact_id, activities.c.deal_id.in_(their_deals)),
+        or_(
+            activities.c.contact_id == contact_id, activities.c.deal_id.in_(their_deals)
+        ),
         stage_changes.c.deal_id.in_(their_deals),
     )
     return _page(conn, merged, limit, offset)
 
 
-def for_organization(conn: Connection, organization_id: int, limit: int, offset: int) -> dict[str, Any]:
-    its_contacts = select(contacts.c.id).where(contacts.c.organization_id == organization_id)
+def for_organization(
+    conn: Connection, organization_id: int, limit: int, offset: int
+) -> dict[str, Any]:
+    its_contacts = select(contacts.c.id).where(
+        contacts.c.organization_id == organization_id
+    )
     its_deals = select(deals.c.id).where(
-        or_(deals.c.organization_id == organization_id, deals.c.main_contact_id.in_(its_contacts))
+        or_(
+            deals.c.organization_id == organization_id,
+            deals.c.main_contact_id.in_(its_contacts),
+        )
     )
     merged = _merged(
-        or_(activities.c.contact_id.in_(its_contacts), activities.c.deal_id.in_(its_deals)),
+        or_(
+            activities.c.contact_id.in_(its_contacts),
+            activities.c.deal_id.in_(its_deals),
+        ),
         stage_changes.c.deal_id.in_(its_deals),
     )
     return _page(conn, merged, limit, offset)
@@ -150,12 +179,16 @@ def last_by_deal(conn: Connection) -> dict[int, datetime]:
         .group_by(activities.c.deal_id)
     )
     change = conn.execute(
-        select(stage_changes.c.deal_id, func.max(stage_changes.c.changed_at)).group_by(stage_changes.c.deal_id)
+        select(stage_changes.c.deal_id, func.max(stage_changes.c.changed_at)).group_by(
+            stage_changes.c.deal_id
+        )
     )
     return _newest(dict(activity.all()), dict(change.all()))
 
 
-def last_by_contact(conn: Connection, deal_last: dict[int, datetime] | None = None) -> dict[int, datetime]:
+def last_by_contact(
+    conn: Connection, deal_last: dict[int, datetime] | None = None
+) -> dict[int, datetime]:
     deal_last = last_by_deal(conn) if deal_last is None else deal_last
     own = dict(
         conn.execute(
@@ -165,7 +198,11 @@ def last_by_contact(conn: Connection, deal_last: dict[int, datetime] | None = No
         ).all()
     )
     newest = dict(own)
-    links = conn.execute(select(deals.c.id, deals.c.main_contact_id).where(deals.c.main_contact_id.is_not(None)))
+    links = conn.execute(
+        select(deals.c.id, deals.c.main_contact_id).where(
+            deals.c.main_contact_id.is_not(None)
+        )
+    )
     for deal_id, contact_id in links:
         when = deal_last.get(deal_id)
         if when is not None and (contact_id not in newest or when > newest[contact_id]):
@@ -185,10 +222,12 @@ def last_by_organization(conn: Connection) -> dict[int, datetime]:
         if organization_id not in newest or when > newest[organization_id]:
             newest[organization_id] = when
 
-    for contact_id, organization_id in conn.execute(select(contacts.c.id, contacts.c.organization_id)):
+    for contact_id, organization_id in conn.execute(
+        select(contacts.c.id, contacts.c.organization_id)
+    ):
         note(organization_id, contact_last.get(contact_id))
-    for deal_id, organization_id in conn.execute(select(deals.c.id, deals.c.organization_id)):
+    for deal_id, organization_id in conn.execute(
+        select(deals.c.id, deals.c.organization_id)
+    ):
         note(organization_id, deal_last.get(deal_id))
     return newest
-
-

@@ -15,7 +15,8 @@ import { todayIso } from "../lib/dates";
 import { useToday } from "../lib/useToday";
 import { applyMove, moveMessage, type Move } from "./deals";
 
-export type Stage = "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
+export type Stage =
+  "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
 export type Status = "lead" | "qualified" | "customer";
 export type ActivityType = "note" | "call" | "email";
 
@@ -25,8 +26,19 @@ export type Meta = {
   activity_types: ActivityType[];
 };
 
-export type LinkedContact = { id: number; name: string; job_title: string | null; status: Status };
-export type LinkedDeal = { id: number; name: string; stage: Stage; value: number; close_date: string };
+export type LinkedContact = {
+  id: number;
+  name: string;
+  job_title: string | null;
+  status: Status;
+};
+export type LinkedDeal = {
+  id: number;
+  name: string;
+  stage: Stage;
+  value: number;
+  close_date: string;
+};
 
 export type Organization = {
   id: number;
@@ -41,7 +53,10 @@ export type OrganizationRow = Organization & {
   open_value: number;
   last_activity: string | null;
 };
-export type OrganizationDetail = Organization & { contacts: LinkedContact[]; deals: LinkedDeal[] };
+export type OrganizationDetail = Organization & {
+  contacts: LinkedContact[];
+  deals: LinkedDeal[];
+};
 
 export type Contact = {
   id: number;
@@ -70,7 +85,10 @@ export type Deal = {
   close_date: string;
   position: number;
 };
-export type MoveResult = { deal: Deal; changes: { close_date: string | null; new_customer: string | null } };
+export type MoveResult = {
+  deal: Deal;
+  changes: { close_date: string | null; new_customer: string | null };
+};
 
 export type About = { kind: "contact" | "deal"; id: number; name: string };
 export type TimelineEntry = {
@@ -96,7 +114,13 @@ export type Activity = {
   follow_up_done: boolean;
 };
 
-export type FollowUp = { id: number; description: string; follow_up_date: string; overdue: boolean; about: About };
+export type FollowUp = {
+  id: number;
+  description: string;
+  follow_up_date: string;
+  overdue: boolean;
+  about: About;
+};
 
 export type Dashboard = {
   today: string;
@@ -121,14 +145,26 @@ export type RecordKind = "organizations" | "contacts" | "deals";
 
 export type OrganizationImpact = { contacts: number; deals: number };
 export type ContactImpact = { deals: number; activities: number };
-export type DealImpact = { activities: number; stage_changes: number; won: boolean; value: number };
+export type DealImpact = {
+  activities: number;
+  stage_changes: number;
+  won: boolean;
+  value: number;
+};
 
 export function useMeta() {
-  return useQuery({ queryKey: ["meta"], queryFn: () => api<Meta>("/meta"), staleTime: Infinity });
+  return useQuery({
+    queryKey: ["meta"],
+    queryFn: () => api<Meta>("/meta"),
+    staleTime: Infinity,
+  });
 }
 
 export function useOrganizations() {
-  return useQuery({ queryKey: ["organizations"], queryFn: () => api<OrganizationRow[]>("/organizations") });
+  return useQuery({
+    queryKey: ["organizations"],
+    queryFn: () => api<OrganizationRow[]>("/organizations"),
+  });
 }
 
 export function useOrganization(id: number) {
@@ -139,23 +175,38 @@ export function useOrganization(id: number) {
 }
 
 export function useContacts() {
-  return useQuery({ queryKey: ["contacts"], queryFn: () => api<ContactRow[]>("/contacts") });
+  return useQuery({
+    queryKey: ["contacts"],
+    queryFn: () => api<ContactRow[]>("/contacts"),
+  });
 }
 
 export function useContact(id: number) {
-  return useQuery({ queryKey: ["contacts", id], queryFn: () => api<ContactDetail>(`/contacts/${id}`) });
+  return useQuery({
+    queryKey: ["contacts", id],
+    queryFn: () => api<ContactDetail>(`/contacts/${id}`),
+  });
 }
 
 export function useDeals() {
-  return useQuery({ queryKey: ["deals"], queryFn: () => api<Deal[]>("/deals") });
+  return useQuery({
+    queryKey: ["deals"],
+    queryFn: () => api<Deal[]>("/deals"),
+  });
 }
 
 export function useDeal(id: number) {
-  return useQuery({ queryKey: ["deals", id], queryFn: () => api<Deal>(`/deals/${id}`) });
+  return useQuery({
+    queryKey: ["deals", id],
+    queryFn: () => api<Deal>(`/deals/${id}`),
+  });
 }
 
 export function useDashboard() {
-  const dashboard = useQuery({ queryKey: ["dashboard"], queryFn: () => api<Dashboard>("/dashboard") });
+  const dashboard = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api<Dashboard>("/dashboard"),
+  });
 
   // The backend works the figures out for one day, so a new day means reading them again.
   const today = useToday();
@@ -182,10 +233,16 @@ const TIMELINE_PAGE = 50;
 export function useTimeline(kind: RecordKind, id: number) {
   const timeline = useInfiniteQuery({
     queryKey: [kind, id, "timeline"],
-    queryFn: ({ pageParam }) => api<Timeline>(`/${kind}/${id}/timeline?limit=${TIMELINE_PAGE}&offset=${pageParam}`),
+    queryFn: ({ pageParam }) =>
+      api<Timeline>(
+        `/${kind}/${id}/timeline?limit=${TIMELINE_PAGE}&offset=${pageParam}`,
+      ),
     initialPageParam: 0,
     getNextPageParam: (last, pages) => {
-      const loaded = pages.reduce((count, page) => count + page.entries.length, 0);
+      const loaded = pages.reduce(
+        (count, page) => count + page.entries.length,
+        0,
+      );
       return loaded < last.total ? loaded : undefined;
     },
   });
@@ -205,14 +262,29 @@ export function useTimeline(kind: RecordKind, id: number) {
 
 function useWrite<Input, Result>(write: (input: Input) => Promise<Result>) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: write, onSuccess: () => client.invalidateQueries() });
+  return useMutation({
+    mutationFn: write,
+    onSuccess: () => client.invalidateQueries(),
+  });
 }
 
-export type OrganizationValues = Pick<Organization, "name" | "website" | "industry" | "notes">;
-export type ContactValues = Pick<Contact, "name" | "email" | "phone" | "job_title" | "organization_id" | "status">;
+export type OrganizationValues = Pick<
+  Organization,
+  "name" | "website" | "industry" | "notes"
+>;
+export type ContactValues = Pick<
+  Contact,
+  "name" | "email" | "phone" | "job_title" | "organization_id" | "status"
+>;
 export type DealValues = Pick<
   Deal,
-  "name" | "organization_id" | "main_contact_id" | "stage" | "value" | "probability" | "close_date"
+  | "name"
+  | "organization_id"
+  | "main_contact_id"
+  | "stage"
+  | "value"
+  | "probability"
+  | "close_date"
 >;
 export type ActivityValues = {
   type: ActivityType;
@@ -225,8 +297,14 @@ export type ActivityValues = {
 export function useSaveOrganization(id?: number) {
   return useWrite((values: OrganizationValues) =>
     id === undefined
-      ? api<OrganizationDetail>("/organizations", { method: "POST", body: values })
-      : api<OrganizationDetail>(`/organizations/${id}`, { method: "PATCH", body: values }),
+      ? api<OrganizationDetail>("/organizations", {
+          method: "POST",
+          body: values,
+        })
+      : api<OrganizationDetail>(`/organizations/${id}`, {
+          method: "PATCH",
+          body: values,
+        }),
   );
 }
 
@@ -234,7 +312,10 @@ export function useSaveContact(id?: number) {
   return useWrite((values: ContactValues) =>
     id === undefined
       ? api<ContactDetail>("/contacts", { method: "POST", body: values })
-      : api<ContactDetail>(`/contacts/${id}`, { method: "PATCH", body: values }),
+      : api<ContactDetail>(`/contacts/${id}`, {
+          method: "PATCH",
+          body: values,
+        }),
   );
 }
 
@@ -246,9 +327,14 @@ export function useSaveDeal(id?: number) {
   );
 }
 
-export function useAddActivity(link: { contact_id: number } | { deal_id: number }) {
+export function useAddActivity(
+  link: { contact_id: number } | { deal_id: number },
+) {
   return useWrite((values: ActivityValues) =>
-    api<Activity>("/activities", { method: "POST", body: { ...values, ...link } }),
+    api<Activity>("/activities", {
+      method: "POST",
+      body: { ...values, ...link },
+    }),
   );
 }
 
@@ -259,7 +345,9 @@ export function useEditActivity(id: number) {
 }
 
 export function useDeleteActivity() {
-  return useWrite((id: number) => api<void>(`/activities/${id}`, { method: "DELETE" }));
+  return useWrite((id: number) =>
+    api<void>(`/activities/${id}`, { method: "DELETE" }),
+  );
 }
 
 /**
@@ -272,7 +360,8 @@ export function useDeleteRecord(kind: RecordKind, id: number) {
     mutationFn: () => api<void>(`/${kind}/${id}`, { method: "DELETE" }),
     onSuccess: () =>
       client.invalidateQueries({
-        predicate: (query) => !(query.queryKey[0] === kind && query.queryKey[1] === id),
+        predicate: (query) =>
+          !(query.queryKey[0] === kind && query.queryKey[1] === id),
       }),
   });
 }
@@ -295,7 +384,8 @@ export function useMoveDeal() {
   const client = useQueryClient();
   const meta = useMeta();
 
-  const place = (deals: Deal[], move: Move) => applyMove(deals, move, meta.data?.stages ?? [], todayIso());
+  const place = (deals: Deal[], move: Move) =>
+    applyMove(deals, move, meta.data?.stages ?? [], todayIso());
 
   /**
    * The board always shows what's confirmed plus every move still on its way, so
@@ -321,7 +411,8 @@ export function useMoveDeal() {
     onMutate: async () => {
       await client.cancelQueries({ queryKey: ["deals"], exact: true });
       const shown = client.getQueryData<Deal[]>(["deals"]);
-      if (shown && !confirmedDeals.has(client)) confirmedDeals.set(client, shown);
+      if (shown && !confirmedDeals.has(client))
+        confirmedDeals.set(client, shown);
       const confirmed = confirmedDeals.get(client);
       if (confirmed) show(confirmed);
     },
@@ -329,7 +420,9 @@ export function useMoveDeal() {
       const { deal } = result;
       const confirmed = confirmedDeals.get(client);
       if (confirmed) {
-        const landed = place(confirmed, move).map((item) => (item.id === deal.id ? { ...deal, position: item.position } : item));
+        const landed = place(confirmed, move).map((item) =>
+          item.id === deal.id ? { ...deal, position: item.position } : item,
+        );
         confirmedDeals.set(client, landed);
         show(landed, move);
       }
@@ -351,7 +444,9 @@ export function useMoveDeal() {
 
 const TICK_KEY = ["tick-follow-up"];
 
-const timelines = { predicate: (query: Query) => query.queryKey[2] === "timeline" };
+const timelines = {
+  predicate: (query: Query) => query.queryKey[2] === "timeline",
+};
 
 function setTicked(client: QueryClient, id: number, done: boolean) {
   client.setQueriesData<InfiniteData<Timeline>>(timelines, (old) =>
@@ -361,7 +456,9 @@ function setTicked(client: QueryClient, id: number, done: boolean) {
           pages: old.pages.map((page) => ({
             ...page,
             entries: page.entries.map((entry) =>
-              entry.kind === "activity" && entry.id === id ? { ...entry, follow_up_done: done } : entry,
+              entry.kind === "activity" && entry.id === id
+                ? { ...entry, follow_up_done: done }
+                : entry,
             ),
           })),
         }
@@ -369,12 +466,19 @@ function setTicked(client: QueryClient, id: number, done: boolean) {
   );
 }
 
-function setFollowUps(client: QueryClient, change: (items: FollowUp[]) => FollowUp[]) {
+function setFollowUps(
+  client: QueryClient,
+  change: (items: FollowUp[]) => FollowUp[],
+) {
   client.setQueryData<Dashboard>(["dashboard"], (old) => {
     if (!old) return old;
     const items = change(old.follow_ups.items);
     const overdue = items.filter((item) => item.overdue).length;
-    return { ...old, overdue_follow_ups: overdue, follow_ups: { overdue, upcoming: items.length - overdue, items } };
+    return {
+      ...old,
+      overdue_follow_ups: overdue,
+      follow_ups: { overdue, upcoming: items.length - overdue, items },
+    };
   });
 }
 
@@ -393,23 +497,36 @@ export function useTickFollowUp() {
     mutationKey: TICK_KEY,
     scope: { id: "follow-up-ticks" },
     mutationFn: ({ id, done }: { id: number; done: boolean }) =>
-      api<Activity>(`/activities/${id}`, { method: "PATCH", body: { follow_up_done: done } }),
+      api<Activity>(`/activities/${id}`, {
+        method: "PATCH",
+        body: { follow_up_done: done },
+      }),
     onMutate: async ({ id, done }) => {
-      await Promise.all([client.cancelQueries({ queryKey: ["dashboard"] }), client.cancelQueries(timelines)]);
+      await Promise.all([
+        client.cancelQueries({ queryKey: ["dashboard"] }),
+        client.cancelQueries(timelines),
+      ]);
       setTicked(client, id, done);
       const dashboard = client.getQueryData<Dashboard>(["dashboard"]);
-      const followUp = done ? dashboard?.follow_ups.items.find((item) => item.id === id) : undefined;
-      if (followUp) setFollowUps(client, (items) => items.filter((item) => item.id !== id));
+      const followUp = done
+        ? dashboard?.follow_ups.items.find((item) => item.id === id)
+        : undefined;
+      if (followUp)
+        setFollowUps(client, (items) => items.filter((item) => item.id !== id));
       return { followUp };
     },
     onError: (_error, { id, done }, context) => {
       setTicked(client, id, !done);
       const followUp = context?.followUp;
-      if (followUp) setFollowUps(client, (items) => [...items, followUp].sort(byDueDate));
-      toast.error("Couldn't save that. Check that Accountable is still running.");
+      if (followUp)
+        setFollowUps(client, (items) => [...items, followUp].sort(byDueDate));
+      toast.error(
+        "Couldn't save that. Check that Accountable is still running.",
+      );
     },
     onSettled: () => {
-      if (client.isMutating({ mutationKey: TICK_KEY }) === 1) return client.invalidateQueries();
+      if (client.isMutating({ mutationKey: TICK_KEY }) === 1)
+        return client.invalidateQueries();
     },
   });
 }

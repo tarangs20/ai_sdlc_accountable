@@ -6,7 +6,16 @@ from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 from fastapi import Path
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PlainSerializer, StrictBool, StrictInt, field_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    StrictBool,
+    StrictInt,
+    field_validator,
+)
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
@@ -95,10 +104,17 @@ def _website(value: str | None) -> str | None:
         value = f"https://{value}"
     try:
         parts = urlsplit(value)
-        port_is_fine = parts.port is None or parts.port >= 0  # Reading it is what checks it.
+        port_is_fine = (
+            parts.port is None or parts.port >= 0
+        )  # Reading it is what checks it.
     except ValueError as error:
         raise ValueError(WEBSITE_MESSAGE) from error
-    if parts.scheme.lower() not in ("http", "https") or not parts.hostname or not port_is_fine or re.search(r"\s", value):
+    if (
+        parts.scheme.lower() not in ("http", "https")
+        or not parts.hostname
+        or not port_is_fine
+        or re.search(r"\s", value)
+    ):
         raise ValueError(WEBSITE_MESSAGE)
     return value
 
@@ -109,7 +125,9 @@ def _to_utc(value: datetime) -> datetime:
         return value
     try:
         return value.astimezone(UTC).replace(tzinfo=None)
-    except OverflowError as error:  # The very first or last day there is, moved past the calendar's end.
+    except (
+        OverflowError
+    ) as error:  # The very first or last day there is, moved past the calendar's end.
         raise ValueError(FIELD_MESSAGES["occurred_at"]) from error
 
 

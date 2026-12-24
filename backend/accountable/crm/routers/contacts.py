@@ -7,13 +7,15 @@ from accountable.crm.tables import activities, contacts, deals, organizations
 
 router = APIRouter(prefix="/contacts")
 
-_with_organization = select(contacts, organizations.c.name.label("organization_name")).select_from(
-    contacts.outerjoin(organizations)
-)
+_with_organization = select(
+    contacts, organizations.c.name.label("organization_name")
+).select_from(contacts.outerjoin(organizations))
 
 
 def _get(conn, contact_id: int):
-    row = conn.execute(_with_organization.where(contacts.c.id == contact_id)).one_or_none()
+    row = conn.execute(
+        _with_organization.where(contacts.c.id == contact_id)
+    ).one_or_none()
     if row is None:
         raise HTTPException(404, "Contact not found")
     return row
@@ -22,7 +24,9 @@ def _get(conn, contact_id: int):
 def _detail(conn, contact_id: int) -> dict:
     row = _get(conn, contact_id)
     linked_deals = conn.execute(
-        select(deals.c.id, deals.c.name, deals.c.stage, deals.c.value, deals.c.close_date)
+        select(
+            deals.c.id, deals.c.name, deals.c.stage, deals.c.value, deals.c.close_date
+        )
         .where(deals.c.main_contact_id == contact_id)
         .order_by(deals.c.close_date.desc())
     ).all()
@@ -30,9 +34,13 @@ def _detail(conn, contact_id: int) -> dict:
 
 
 def _check_organization(conn, organization_id: int) -> None:
-    found = conn.scalar(select(organizations.c.id).where(organizations.c.id == organization_id))
+    found = conn.scalar(
+        select(organizations.c.id).where(organizations.c.id == organization_id)
+    )
     if found is None:
-        raise schemas.FieldError({"organization_id": schemas.FIELD_MESSAGES["organization_id"]})
+        raise schemas.FieldError(
+            {"organization_id": schemas.FIELD_MESSAGES["organization_id"]}
+        )
 
 
 @router.get("")
@@ -47,7 +55,9 @@ def list_contacts() -> list[schemas.ContactRow]:
 def add_contact(body: schemas.ContactCreate) -> schemas.ContactDetail:
     with db.writing() as conn:
         _check_organization(conn, body.organization_id)
-        new_id = conn.execute(insert(contacts).values(**body.model_dump())).inserted_primary_key[0]
+        new_id = conn.execute(
+            insert(contacts).values(**body.model_dump())
+        ).inserted_primary_key[0]
         return _detail(conn, new_id)
 
 
@@ -58,7 +68,9 @@ def get_contact(contact_id: schemas.PathId) -> schemas.ContactDetail:
 
 
 @router.patch("/{contact_id}")
-def edit_contact(contact_id: schemas.PathId, body: schemas.ContactUpdate) -> schemas.ContactDetail:
+def edit_contact(
+    contact_id: schemas.PathId, body: schemas.ContactUpdate
+) -> schemas.ContactDetail:
     fields = body.model_dump(exclude_unset=True)
     with db.writing() as conn:
         current = _get(conn, contact_id)
@@ -67,9 +79,13 @@ def edit_contact(contact_id: schemas.PathId, body: schemas.ContactUpdate) -> sch
             if chosen is not None:
                 _check_organization(conn, chosen)
             elif current.organization_id is not None:
-                raise schemas.FieldError({"organization_id": schemas.FIELD_MESSAGES["organization_id"]})
+                raise schemas.FieldError(
+                    {"organization_id": schemas.FIELD_MESSAGES["organization_id"]}
+                )
         if fields:
-            conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**fields))
+            conn.execute(
+                update(contacts).where(contacts.c.id == contact_id).values(**fields)
+            )
         return _detail(conn, contact_id)
 
 
@@ -85,9 +101,15 @@ def contact_impact(contact_id: schemas.PathId) -> schemas.ContactImpact:
     with db.reading() as conn:
         _get(conn, contact_id)
         return {
-            "deals": conn.scalar(select(func.count()).select_from(deals).where(deals.c.main_contact_id == contact_id)),
+            "deals": conn.scalar(
+                select(func.count())
+                .select_from(deals)
+                .where(deals.c.main_contact_id == contact_id)
+            ),
             "activities": conn.scalar(
-                select(func.count()).select_from(activities).where(activities.c.contact_id == contact_id)
+                select(func.count())
+                .select_from(activities)
+                .where(activities.c.contact_id == contact_id)
             ),
         }
 

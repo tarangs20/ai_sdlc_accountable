@@ -73,7 +73,10 @@ type Props<T extends RowData> = {
 
 function compare(a: string | number, b: string | number) {
   if (typeof a === "number" && typeof b === "number") return a - b;
-  return String(a).localeCompare(String(b), "en", { sensitivity: "base", numeric: true });
+  return String(a).localeCompare(String(b), "en", {
+    sensitivity: "base",
+    numeric: true,
+  });
 }
 
 function blankToUndefined<V>(value: V | null | undefined | ""): V | undefined {
@@ -119,9 +122,19 @@ export function DataTable<T extends RowData>({
   // box fed from it would drop whatever was typed in between. It follows the
   // address only when something else changed it: Clear search, back or forward.
   const [searchText, setSearchText] = useState(search);
-  useEffect(() => {
-    if (search === (latest.current.get("q") ?? "")) setSearchText(search);
-  }, [search, latest]);
+  const [seenSearch, setSeenSearch] = useState(search);
+  const [sentSearches, setSentSearches] = useState<string[]>([]);
+
+  if (search !== seenSearch) {
+    setSeenSearch(search);
+    const match = sentSearches.indexOf(search);
+    if (match >= 0) {
+      setSentSearches(sentSearches.slice(match + 1));
+    } else {
+      setSentSearches([]);
+      setSearchText(search);
+    }
+  }
 
   /** Ascending, then descending. A further click never clears the sort. */
   function toggleSort(id: string) {
@@ -136,6 +149,7 @@ export function DataTable<T extends RowData>({
 
   function setSearch(value: string) {
     setSearchText(value);
+    setSentSearches((prev) => [...prev, value]);
     update((next) => {
       if (value) next.set("q", value);
       else next.delete("q");
@@ -144,6 +158,8 @@ export function DataTable<T extends RowData>({
   }
 
   function clearSearch() {
+    setSearchText("");
+    setSentSearches((prev) => [...prev, ""]);
     update((next) => {
       next.delete("q");
       next.delete("page");
@@ -162,14 +178,26 @@ export function DataTable<T extends RowData>({
         sortFn: column.sortValue
           ? (a: Row<typeof features, T>, b: Row<typeof features, T>) =>
               column.sortValue!(a.original) - column.sortValue!(b.original)
-          : (a: Row<typeof features, T>, b: Row<typeof features, T>, id: string) =>
-              compare(a.getValue<string | number>(id), b.getValue<string | number>(id)),
+          : (
+              a: Row<typeof features, T>,
+              b: Row<typeof features, T>,
+              id: string,
+            ) =>
+              compare(
+                a.getValue<string | number>(id),
+                b.getValue<string | number>(id),
+              ),
       })),
     [columns],
   );
 
   const searchable = useMemo(
-    () => new Set(columns.filter((column) => column.searchable).map((column) => column.id)),
+    () =>
+      new Set(
+        columns
+          .filter((column) => column.searchable)
+          .map((column) => column.id),
+      ),
     [columns],
   );
 
@@ -190,7 +218,10 @@ export function DataTable<T extends RowData>({
     },
     onGlobalFilterChange: () => undefined,
     onPaginationChange: (updater) => {
-      const current = { pageIndex: readPage(latest.current) - 1, pageSize: PAGE_SIZE };
+      const current = {
+        pageIndex: readPage(latest.current) - 1,
+        pageSize: PAGE_SIZE,
+      };
       const next = typeof updater === "function" ? updater(current) : updater;
       update((address) => {
         if (next.pageIndex > 0) address.set("page", String(next.pageIndex + 1));
@@ -220,7 +251,11 @@ export function DataTable<T extends RowData>({
     <div className="flex flex-col gap-2.5 px-5 pb-4">
       <div className="flex items-center gap-3">
         <div className="relative w-[320px]">
-          <Search size={16} aria-hidden="true" className="absolute top-[11px] left-3 text-muted" />
+          <Search
+            size={16}
+            aria-hidden="true"
+            className="absolute top-[11px] left-3 text-muted"
+          />
           <input
             type="search"
             value={searchText}
@@ -234,7 +269,11 @@ export function DataTable<T extends RowData>({
       </div>
 
       <div className="panel p-2">
-        <LoadFailed keeping={rows !== undefined} error={error} onRetry={onRetry} />
+        <LoadFailed
+          keeping={rows !== undefined}
+          error={error}
+          onRetry={onRetry}
+        />
 
         {rows !== undefined && rows.length === 0 && !search && !filtered && (
           <EmptyState message={`No ${noun}s yet. Add the first one.`}>
@@ -244,15 +283,23 @@ export function DataTable<T extends RowData>({
           </EmptyState>
         )}
 
-        {rows !== undefined && matching === 0 && (search !== "" || filtered) && (
-          <EmptyState message={`No ${noun}s match.`}>
-            <button type="button" className="btn btn-secondary" onClick={clearSearch}>
-              Clear search
-            </button>
-          </EmptyState>
-        )}
+        {rows !== undefined &&
+          matching === 0 &&
+          (search !== "" || filtered) && (
+            <EmptyState message={`No ${noun}s match.`}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={clearSearch}
+              >
+                Clear search
+              </button>
+            </EmptyState>
+          )}
 
-        {rows === undefined && !error && <div className="h-40" aria-busy="true" />}
+        {rows === undefined && !error && (
+          <div className="h-40" aria-busy="true" />
+        )}
 
         {matching > 0 && (
           <table className="w-full table-fixed border-separate border-spacing-0">
@@ -265,7 +312,13 @@ export function DataTable<T extends RowData>({
                     <th
                       key={header.id}
                       scope="col"
-                      aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
+                      aria-sort={
+                        sorted === "asc"
+                          ? "ascending"
+                          : sorted === "desc"
+                            ? "descending"
+                            : undefined
+                      }
                       className={`h-9 px-2.5 text-[13px] font-semibold ${column.numeric ? "text-right" : "text-left"} ${column.width ?? ""}`}
                     >
                       <button
@@ -274,8 +327,12 @@ export function DataTable<T extends RowData>({
                         className={`inline-flex items-center gap-1 rounded ${column.numeric ? "flex-row-reverse" : ""}`}
                       >
                         {column.header}
-                        {sorted === "asc" && <ArrowUp size={13} aria-hidden="true" />}
-                        {sorted === "desc" && <ArrowDown size={13} aria-hidden="true" />}
+                        {sorted === "asc" && (
+                          <ArrowUp size={13} aria-hidden="true" />
+                        )}
+                        {sorted === "desc" && (
+                          <ArrowDown size={13} aria-hidden="true" />
+                        )}
                       </button>
                     </th>
                   );
@@ -294,7 +351,9 @@ export function DataTable<T extends RowData>({
                 >
                   {row.getAllCells().map((cell, index) => {
                     const column = cells.get(cell.column.id)!;
-                    const shown = column.cell ? column.cell(row.original) : (column.value(row.original) ?? "");
+                    const shown = column.cell
+                      ? column.cell(row.original)
+                      : (column.value(row.original) ?? "");
                     return (
                       <td
                         key={cell.id}

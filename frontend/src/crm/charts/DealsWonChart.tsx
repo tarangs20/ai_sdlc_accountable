@@ -1,11 +1,25 @@
-import { Bar, BarChart, CartesianGrid, LabelList, Rectangle, Tooltip, XAxis, YAxis, type BarShapeProps } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  Rectangle,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type BarShapeProps,
+} from "recharts";
 
 import { plural } from "../../lib/words";
 import type { Dashboard } from "../queries";
 import { ChartTooltip } from "./ChartTooltip";
 import { useSize } from "./geometry";
 
-const AXIS_TEXT = { fill: "var(--color-muted)", fontSize: 12, fontFamily: "var(--font-mono)" };
+const AXIS_TEXT = {
+  fill: "var(--color-muted)",
+  fontSize: 12,
+  fontFamily: "var(--font-mono)",
+};
 const MARGIN = { top: 32, right: 6, bottom: 24, left: 26 };
 
 type Month = Dashboard["months"][number];
@@ -18,13 +32,22 @@ function steps(highest: number): number[] {
   return ticks;
 }
 
-type TipProps = { active?: boolean; payload?: { payload: Month }[]; months: Dashboard["months"] };
+type TipProps = {
+  active?: boolean;
+  payload?: { payload: Month }[];
+  months: Dashboard["months"];
+};
 
 function Tip({ active, payload, months }: TipProps) {
   const month = payload?.[0]?.payload;
   if (!active || !month) return null;
   const current = month.month === months[months.length - 1].month;
-  return <ChartTooltip value={plural(month.deals, "deal")} label={current ? `${month.label} so far` : month.label} />;
+  return (
+    <ChartTooltip
+      value={plural(month.deals, "deal")}
+      label={current ? `${month.label} so far` : month.label}
+    />
+  );
 }
 
 type LabelProps = { y?: number | string; index?: number };
@@ -63,10 +86,16 @@ export function DealsWonChart({ months }: { months: Dashboard["months"] }) {
           margin={{ top: MARGIN.top, right: MARGIN.right, bottom: 0, left: 0 }}
           barCategoryGap="20%"
         >
-          <CartesianGrid vertical={false} stroke="var(--color-grid)" horizontalValues={ticks} />
+          <CartesianGrid
+            vertical={false}
+            stroke="var(--color-grid)"
+            horizontalValues={ticks}
+          />
           <XAxis
             dataKey="label"
-            ticks={months.filter((_month, index) => (last - index) % 2 === 0).map((month) => month.label)}
+            ticks={months
+              .filter((_month, index) => (last - index) % 2 === 0)
+              .map((month) => month.label)}
             interval={0}
             axisLine={false}
             tickLine={false}
@@ -82,14 +111,24 @@ export function DealsWonChart({ months }: { months: Dashboard["months"] }) {
             tickLine={false}
             tick={AXIS_TEXT}
           />
-          <Tooltip content={<Tip months={months} />} cursor={{ fill: "var(--color-page)" }} />
+          <Tooltip
+            content={<Tip months={months} />}
+            cursor={{ fill: "var(--color-page)" }}
+          />
           <Bar
             dataKey="deals"
             barSize={13}
             radius={[4, 4, 0, 0]}
             isAnimationActive={false}
             shape={(props: BarShapeProps) => (
-              <Rectangle {...props} fill={props.index === last ? "var(--color-bar-soft)" : "var(--color-ink)"} />
+              <Rectangle
+                {...props}
+                fill={
+                  props.index === last
+                    ? "var(--color-bar-soft)"
+                    : "var(--color-ink)"
+                }
+              />
             )}
           >
             <LabelList dataKey="deals" content={soFar} />

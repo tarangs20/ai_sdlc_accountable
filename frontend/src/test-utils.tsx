@@ -22,7 +22,7 @@ export const META = {
 
 export type Call = { method: string; path: string; body: unknown };
 
-type Handler = (body: any) => { status?: number; body: unknown };
+type Handler = (body: unknown) => { status?: number; body: unknown };
 
 /** Stands in for the backend. Keys are "METHOD /path". Returns the calls made. */
 export function mockApi(routes: Record<string, unknown | Handler>): Call[] {
@@ -39,7 +39,8 @@ export function mockApi(routes: Record<string, unknown | Handler>): Call[] {
         headers: { "content-type": "application/json" },
       });
     }
-    const answer = typeof route === "function" ? (route as Handler)(body) : { body: route };
+    const answer =
+      typeof route === "function" ? (route as Handler)(body) : { body: route };
     if (answer.status === 204) return new Response(null, { status: 204 });
     return new Response(JSON.stringify(answer.body), {
       status: answer.status ?? 200,

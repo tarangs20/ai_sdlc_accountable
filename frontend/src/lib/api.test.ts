@@ -2,9 +2,19 @@ import { QueryClient, onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { queryDefaults } from "../App";
-import { ApiError, CONNECTION_MESSAGE, api, isConnectionLost, onReconnect } from "./api";
+import {
+  ApiError,
+  CONNECTION_MESSAGE,
+  api,
+  isConnectionLost,
+  onReconnect,
+} from "./api";
 
-function reply(status: number, body?: unknown, contentType = "application/json") {
+function reply(
+  status: number,
+  body?: unknown,
+  contentType = "application/json",
+) {
   return new Response(body === undefined ? null : JSON.stringify(body), {
     status,
     headers: { "content-type": contentType },
@@ -34,7 +44,9 @@ describe("api", () => {
   });
 
   it("sends bodies as JSON", async () => {
-    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => reply(200, {}));
+    const fetchMock = vi.fn<
+      (url: string, init: RequestInit) => Promise<Response>
+    >(async () => reply(200, {}));
     vi.stubGlobal("fetch", fetchMock);
     await api("/organizations", { method: "POST", body: { name: "Acme" } });
     const init = fetchMock.mock.calls[0][1];
@@ -43,14 +55,21 @@ describe("api", () => {
   });
 
   it("turns a 422 into messages per field", async () => {
-    vi.stubGlobal("fetch", async () => reply(422, { detail: "Check the form.", fields: { name: "Enter a name" } }));
+    vi.stubGlobal("fetch", async () =>
+      reply(422, {
+        detail: "Check the form.",
+        fields: { name: "Enter a name" },
+      }),
+    );
     const error = await failure();
     expect(error.kind).toBe("fields");
     expect(error.fields).toEqual({ name: "Enter a name" });
   });
 
   it("turns a 404 into a missing record", async () => {
-    vi.stubGlobal("fetch", async () => reply(404, { detail: "Deal not found" }));
+    vi.stubGlobal("fetch", async () =>
+      reply(404, { detail: "Deal not found" }),
+    );
     expect((await failure()).kind).toBe("missing");
   });
 
@@ -65,13 +84,22 @@ describe("api", () => {
   });
 
   it("treats the dev server's empty 500 as a lost connection", async () => {
-    vi.stubGlobal("fetch", async () => new Response("", { status: 500, headers: { "content-type": "text/plain" } }));
+    vi.stubGlobal(
+      "fetch",
+      async () =>
+        new Response("", {
+          status: 500,
+          headers: { "content-type": "text/plain" },
+        }),
+    );
     expect((await failure()).kind).toBe("connection");
     expect(isConnectionLost()).toBe(true);
   });
 
   it("treats the backend's own 500 as a server error", async () => {
-    vi.stubGlobal("fetch", async () => reply(500, { detail: "Something went wrong." }));
+    vi.stubGlobal("fetch", async () =>
+      reply(500, { detail: "Something went wrong." }),
+    );
     expect((await failure()).kind).toBe("server");
     expect(isConnectionLost()).toBe(false);
   });
@@ -108,7 +136,10 @@ describe("after the browser reports offline", () => {
     onlineManager.setOnline(false);
     vi.stubGlobal("fetch", async () => reply(200, { ok: true }));
     const client = new QueryClient({ defaultOptions: queryDefaults });
-    const data = await client.fetchQuery({ queryKey: ["test"], queryFn: () => api("/meta") });
+    const data = await client.fetchQuery({
+      queryKey: ["test"],
+      queryFn: () => api("/meta"),
+    });
     expect(data).toEqual({ ok: true });
   });
 

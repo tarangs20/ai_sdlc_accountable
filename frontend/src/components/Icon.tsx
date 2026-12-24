@@ -39,7 +39,9 @@ const PATHS = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
-  call: <path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z" />,
+  call: (
+    <path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z" />
+  ),
   email: (
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />

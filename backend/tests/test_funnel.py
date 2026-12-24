@@ -2,7 +2,10 @@ from conftest import TODAY
 
 
 def values(api) -> dict[str, int]:
-    return {stage["stage"]: stage["value"] for stage in api.get("/api/dashboard").json()["funnel"]}
+    return {
+        stage["stage"]: stage["value"]
+        for stage in api.get("/api/dashboard").json()["funnel"]
+    }
 
 
 def carried(api) -> list[int | None]:
@@ -26,7 +29,13 @@ def test_every_deal_counts_for_new(api, make):
 def test_skipped_stages_count(api, make):
     deal = make.deal(value=100)
     move(api, deal, "negotiation")
-    assert values(api) == {"new": 100, "qualified": 100, "proposal": 100, "negotiation": 100, "won": 0}
+    assert values(api) == {
+        "new": 100,
+        "qualified": 100,
+        "proposal": 100,
+        "negotiation": 100,
+        "won": 0,
+    }
 
 
 def test_a_deal_moved_backwards_keeps_its_furthest_stage(api, make):
@@ -40,7 +49,13 @@ def test_a_lost_deal_counts_up_to_the_furthest_stage_before_it_was_lost(api, mak
     deal = make.deal(value=100)
     move(api, deal, "proposal")
     move(api, deal, "lost")
-    assert values(api) == {"new": 100, "qualified": 100, "proposal": 100, "negotiation": 0, "won": 0}
+    assert values(api) == {
+        "new": 100,
+        "qualified": 100,
+        "proposal": 100,
+        "negotiation": 0,
+        "won": 0,
+    }
 
 
 def test_a_lost_deal_that_went_back_first_keeps_its_furthest_stage(api, make):
@@ -54,12 +69,24 @@ def test_a_lost_deal_that_went_back_first_keeps_its_furthest_stage(api, make):
 def test_a_deal_lost_straight_from_new_counts_for_new_only(api, make):
     deal = make.deal(value=100)
     move(api, deal, "lost")
-    assert values(api) == {"new": 100, "qualified": 0, "proposal": 0, "negotiation": 0, "won": 0}
+    assert values(api) == {
+        "new": 100,
+        "qualified": 0,
+        "proposal": 0,
+        "negotiation": 0,
+        "won": 0,
+    }
 
 
 def test_a_deal_added_at_won_counts_all_the_way(api, make):
     make.deal(value=100, stage="won", close_date=TODAY)
-    assert values(api) == {"new": 100, "qualified": 100, "proposal": 100, "negotiation": 100, "won": 100}
+    assert values(api) == {
+        "new": 100,
+        "qualified": 100,
+        "proposal": 100,
+        "negotiation": 100,
+        "won": 100,
+    }
 
 
 def test_a_deal_added_at_lost_counts_for_new_only(api, make):

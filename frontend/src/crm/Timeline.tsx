@@ -10,7 +10,13 @@ import { formatDate, formatDateTime } from "../lib/dates";
 import { useToday } from "../lib/useToday";
 import { DeleteActivity } from "./forms/DeleteDialogs";
 import { EditActivity, LogActivity } from "./forms/ActivityForm";
-import { useTickFollowUp, useTimeline, type About, type RecordKind, type TimelineEntry } from "./queries";
+import {
+  useTickFollowUp,
+  useTimeline,
+  type About,
+  type RecordKind,
+  type TimelineEntry,
+} from "./queries";
 
 const TYPE_STYLES = {
   call: { label: "Call", fill: "bg-sea-green text-ink" },
@@ -22,7 +28,9 @@ const TYPE_STYLES = {
 export function EntryIcon({ entry }: { entry: Pick<TimelineEntry, "type"> }) {
   const name = entry.type ?? "stage";
   return (
-    <span className={`inline-flex size-[30px] flex-none items-center justify-center rounded-full ${TYPE_STYLES[name].fill}`}>
+    <span
+      className={`inline-flex size-[30px] flex-none items-center justify-center rounded-full ${TYPE_STYLES[name].fill}`}
+    >
       <Icon name={name} size={16} />
     </span>
   );
@@ -43,7 +51,9 @@ function FollowUp({ entry, today }: { entry: TimelineEntry; today: string }) {
         className="tick"
         checked={entry.follow_up_done}
         aria-label={`Mark ${entry.description} ${entry.follow_up_done ? "not done" : "done"}`}
-        onChange={(event) => tick.mutate({ id: entry.id, done: event.target.checked })}
+        onChange={(event) =>
+          tick.mutate({ id: entry.id, done: event.target.checked })
+        }
       />
       <span>Follow up</span>
       <span className="num text-muted">{formatDate(entry.follow_up_date)}</span>
@@ -53,7 +63,12 @@ function FollowUp({ entry, today }: { entry: TimelineEntry; today: string }) {
   );
 }
 
-type EntryProps = { entry: TimelineEntry; today: string; onEdit: () => void; onDelete: () => void };
+type EntryProps = {
+  entry: TimelineEntry;
+  today: string;
+  onEdit: () => void;
+  onDelete: () => void;
+};
 
 function Entry({ entry, today, onEdit, onDelete }: EntryProps) {
   const style = TYPE_STYLES[entry.type ?? "stage"];
@@ -73,10 +88,20 @@ function Entry({ entry, today, onEdit, onDelete }: EntryProps) {
       </div>
       {entry.kind === "activity" && (
         <div className="flex-none whitespace-nowrap">
-          <button type="button" className="icon-btn" aria-label={`Edit ${entry.description}`} onClick={onEdit}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={`Edit ${entry.description}`}
+            onClick={onEdit}
+          >
             <Pencil size={16} aria-hidden="true" />
           </button>
-          <button type="button" className="icon-btn" aria-label={`Delete ${entry.description}`} onClick={onDelete}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={`Delete ${entry.description}`}
+            onClick={onDelete}
+          >
             <Trash2 size={16} aria-hidden="true" />
           </button>
         </div>
@@ -102,14 +127,22 @@ export function Timeline({ kind, id, logTo, empty }: Props) {
 
   // A page can repeat an entry for a moment if the list shifted before it was read.
   const all = timeline.data?.pages.flatMap((page) => page.entries) ?? [];
-  const entries = [...new Map(all.map((entry) => [`${entry.kind}-${entry.id}`, entry])).values()];
+  const entries = [
+    ...new Map(
+      all.map((entry) => [`${entry.kind}-${entry.id}`, entry]),
+    ).values(),
+  ];
 
   return (
     <section aria-label="Timeline" className="panel px-[18px] py-4">
       <div className="flex items-center justify-between gap-3">
         <h2>Timeline</h2>
         {logTo && (
-          <button type="button" className="btn btn-primary" onClick={() => setLogging(true)}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setLogging(true)}
+          >
             Log activity
           </button>
         )}
@@ -152,9 +185,19 @@ export function Timeline({ kind, id, logTo, empty }: Props) {
         </div>
       )}
 
-      {logging && logTo && <LogActivity link={logTo} onClose={() => setLogging(false)} />}
-      {editing && <EditActivity entry={editing} onClose={() => setEditing(null)} />}
-      {deleting && <DeleteActivity id={deleting.id} description={deleting.description} onClose={() => setDeleting(null)} />}
+      {logging && logTo && (
+        <LogActivity link={logTo} onClose={() => setLogging(false)} />
+      )}
+      {editing && (
+        <EditActivity entry={editing} onClose={() => setEditing(null)} />
+      )}
+      {deleting && (
+        <DeleteActivity
+          id={deleting.id}
+          description={deleting.description}
+          onClose={() => setDeleting(null)}
+        />
+      )}
     </section>
   );
 }

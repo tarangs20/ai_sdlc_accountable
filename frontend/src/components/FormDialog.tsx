@@ -11,7 +11,14 @@ type Props = {
   children: ReactNode;
 };
 
-export function FormDialog({ title, submitLabel, pending, onClose, onSubmit, children }: Props) {
+export function FormDialog({
+  title,
+  submitLabel,
+  pending,
+  onClose,
+  onSubmit,
+  children,
+}: Props) {
   const saving = useRef(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -38,14 +45,28 @@ export function FormDialog({ title, submitLabel, pending, onClose, onSubmit, chi
             aria-describedby={undefined}
             className="w-full max-w-[520px] rounded-panel bg-panel p-6 shadow-[0_12px_40px_rgba(7,59,76,0.24)]"
           >
-            <Dialog.Title className="text-[20px] leading-7 font-semibold">{title}</Dialog.Title>
-            <form noValidate onSubmit={submit} className="mt-4 flex flex-col gap-3.5">
+            <Dialog.Title className="text-[20px] leading-7 font-semibold">
+              {title}
+            </Dialog.Title>
+            <form
+              noValidate
+              onSubmit={submit}
+              className="mt-4 flex flex-col gap-3.5"
+            >
               {children}
               <div className="mt-2 flex justify-end gap-2">
-                <button type="button" className="btn btn-secondary" onClick={onClose}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={onClose}
+                >
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" disabled={pending}>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={pending}
+                >
                   {submitLabel}
                 </button>
               </div>

@@ -17,7 +17,14 @@ DEALS = 500
 ACTIVITIES = 5000
 
 # Won and Lost get long columns, the worst case for dragging.
-STAGE_SHARE = ["new"] * 60 + ["qualified"] * 60 + ["proposal"] * 50 + ["negotiation"] * 30 + ["won"] * 240 + ["lost"] * 60
+STAGE_SHARE = (
+    ["new"] * 60
+    + ["qualified"] * 60
+    + ["proposal"] * 50
+    + ["negotiation"] * 30
+    + ["won"] * 240
+    + ["lost"] * 60
+)
 
 
 def fill(conn: Connection, today: date) -> None:
@@ -56,7 +63,11 @@ def fill(conn: Connection, today: date) -> None:
     for number in range(DEALS):
         stage = STAGE_SHARE[number]
         steps = [*rules.OPEN_STAGES[: 1 + number % 4]]
-        close = today - timedelta(days=number % 330) if stage in rules.CLOSED_STAGES else today + timedelta(days=number % 90 - 10)
+        close = (
+            today - timedelta(days=number % 330)
+            if stage in rules.CLOSED_STAGES
+            else today + timedelta(days=number % 90 - 10)
+        )
         deal_id = rules.add_deal(
             conn,
             {
@@ -70,9 +81,16 @@ def fill(conn: Connection, today: date) -> None:
             today=today,
             now=now,
         )
-        path = [step for step in steps[1:] if stage not in rules.OPEN_STAGES or rules.OPEN_STAGES.index(step) <= rules.OPEN_STAGES.index(stage)]
+        path = [
+            step
+            for step in steps[1:]
+            if stage not in rules.OPEN_STAGES
+            or rules.OPEN_STAGES.index(step) <= rules.OPEN_STAGES.index(stage)
+        ]
         for step in [*path, stage]:
-            rules.change_stage(conn, deal_id, step, today=close if step == stage else today, now=now)
+            rules.change_stage(
+                conn, deal_id, step, today=close if step == stage else today, now=now
+            )
         deal_ids.append(deal_id)
 
     rows = []
@@ -86,7 +104,9 @@ def fill(conn: Connection, today: date) -> None:
                 "contact_id": None if on_deal else contact_ids[number % CONTACTS],
                 "description": f"Activity number {number}",
                 "occurred_at": now - timedelta(minutes=number * 37),
-                "follow_up_date": today + timedelta(days=number % 40 - 20) if waiting else None,
+                "follow_up_date": today + timedelta(days=number % 40 - 20)
+                if waiting
+                else None,
                 "follow_up_done": False,
             }
         )
@@ -97,7 +117,9 @@ def main() -> int:
     from accountable import cli, db
 
     path = db.database_path()
-    if "ACCOUNTABLE_DB" not in os.environ or path.is_relative_to((db.ROOT / "data").resolve()):
+    if "ACCOUNTABLE_DB" not in os.environ or path.is_relative_to(
+        (db.ROOT / "data").resolve()
+    ):
         print(f"Refusing to fill {path}.", file=sys.stderr)
         return 2
     db.prepare_database(lambda _conn: None)

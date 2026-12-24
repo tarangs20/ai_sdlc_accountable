@@ -16,29 +16,119 @@ from accountable.crm.tables import activities, contacts, organizations
 
 # name, website slug, industry
 ORGANIZATIONS = [
-    ("Harbor & Pine", "harborandpine", "Hospitality", "Two restaurants and a small hotel on the waterfront."),
-    ("Lantern Hotels", "lanternhotels", "Hospitality", "Regional hotel group with eleven sites."),
-    ("Cobalt Ridge Roofing", "cobaltridge", "Construction", "Commercial roofing contractor."),
-    ("Northlight Dental", "northlightdental", "Healthcare", "Family dental practice with four clinics."),
-    ("Quarry Lane Brewing", "quarrylane", "Food and drink", "Independent brewery with a taproom."),
-    ("Kestrel Freight", "kestrelfreight", "Logistics", "Mid-sized road freight company."),
-    ("Fernhill Veterinary", "fernhillvet", "Healthcare", "Veterinary group with three practices."),
-    ("Bluebird Bakery", "bluebirdbakery", "Food and drink", "Bakery chain, moving into online orders."),
+    (
+        "Harbor & Pine",
+        "harborandpine",
+        "Hospitality",
+        "Two restaurants and a small hotel on the waterfront.",
+    ),
+    (
+        "Lantern Hotels",
+        "lanternhotels",
+        "Hospitality",
+        "Regional hotel group with eleven sites.",
+    ),
+    (
+        "Cobalt Ridge Roofing",
+        "cobaltridge",
+        "Construction",
+        "Commercial roofing contractor.",
+    ),
+    (
+        "Northlight Dental",
+        "northlightdental",
+        "Healthcare",
+        "Family dental practice with four clinics.",
+    ),
+    (
+        "Quarry Lane Brewing",
+        "quarrylane",
+        "Food and drink",
+        "Independent brewery with a taproom.",
+    ),
+    (
+        "Kestrel Freight",
+        "kestrelfreight",
+        "Logistics",
+        "Mid-sized road freight company.",
+    ),
+    (
+        "Fernhill Veterinary",
+        "fernhillvet",
+        "Healthcare",
+        "Veterinary group with three practices.",
+    ),
+    (
+        "Bluebird Bakery",
+        "bluebirdbakery",
+        "Food and drink",
+        "Bakery chain, moving into online orders.",
+    ),
     ("Saltmarsh Studio", "saltmarsh", "Professional services", "Small design studio."),
     ("Oakhaven Care", "oakhavencare", "Healthcare", "Care homes across the county."),
-    ("Stonebridge Accounting", "stonebridge", "Professional services", "Accounting firm with 40 staff."),
-    ("Tallgrass Foods", "tallgrassfoods", "Food and drink", "Food wholesaler with two warehouses."),
-    ("Greyfriars Property", "greyfriars", "Real estate", "Commercial property manager."),
+    (
+        "Stonebridge Accounting",
+        "stonebridge",
+        "Professional services",
+        "Accounting firm with 40 staff.",
+    ),
+    (
+        "Tallgrass Foods",
+        "tallgrassfoods",
+        "Food and drink",
+        "Food wholesaler with two warehouses.",
+    ),
+    (
+        "Greyfriars Property",
+        "greyfriars",
+        "Real estate",
+        "Commercial property manager.",
+    ),
     ("Juniper Health", "juniperhealth", "Healthcare", "Private clinic group."),
-    ("Brightwater Solar", "brightwatersolar", "Energy", "Solar installer for homes and small businesses."),
-    ("Marlowe Insurance", "marlowe", "Financial services", "Specialist insurance broker."),
-    ("Pennant Sports Club", "pennantsports", "Education and leisure", "Members' sports club."),
-    ("Willow Creek Schools", "willowcreek", "Education and leisure", "Group of six schools."),
-    ("Ironwood Joinery", "ironwoodjoinery", "Manufacturing", "Custom joinery workshop."),
+    (
+        "Brightwater Solar",
+        "brightwatersolar",
+        "Energy",
+        "Solar installer for homes and small businesses.",
+    ),
+    (
+        "Marlowe Insurance",
+        "marlowe",
+        "Financial services",
+        "Specialist insurance broker.",
+    ),
+    (
+        "Pennant Sports Club",
+        "pennantsports",
+        "Education and leisure",
+        "Members' sports club.",
+    ),
+    (
+        "Willow Creek Schools",
+        "willowcreek",
+        "Education and leisure",
+        "Group of six schools.",
+    ),
+    (
+        "Ironwood Joinery",
+        "ironwoodjoinery",
+        "Manufacturing",
+        "Custom joinery workshop.",
+    ),
     ("Foxglove Interiors", "foxglove", "Retail", "Interior design showroom."),
     ("Copperline Electric", "copperline", "Construction", "Electrical contractor."),
-    ("Summit Trail Outfitters", "summittrail", "Retail", "Outdoor gear retailer with nine stores."),
-    ("Alder & Finch Legal", "alderfinch", "Professional services", "Law firm focused on small businesses."),
+    (
+        "Summit Trail Outfitters",
+        "summittrail",
+        "Retail",
+        "Outdoor gear retailer with nine stores.",
+    ),
+    (
+        "Alder & Finch Legal",
+        "alderfinch",
+        "Professional services",
+        "Law firm focused on small businesses.",
+    ),
     ("Redwood Print", "redwoodprint", "Manufacturing", "Commercial printer."),
 ]
 
@@ -71,19 +161,81 @@ MAIN_CONTACTS = [
 ]
 
 OTHER_FIRST_NAMES = [
-    "Alice", "Andre", "Beth", "Caleb", "Chloe", "Diego", "Dina", "Eli", "Emma", "Felix", "Gina", "Hugo", "Iris",
-    "Ivan", "Jade", "Kofi", "Lara", "Liam", "Mina", "Milo", "Nadia", "Omar", "Paula", "Quinn", "Rosa", "Rohan",
+    "Alice",
+    "Andre",
+    "Beth",
+    "Caleb",
+    "Chloe",
+    "Diego",
+    "Dina",
+    "Eli",
+    "Emma",
+    "Felix",
+    "Gina",
+    "Hugo",
+    "Iris",
+    "Ivan",
+    "Jade",
+    "Kofi",
+    "Lara",
+    "Liam",
+    "Mina",
+    "Milo",
+    "Nadia",
+    "Omar",
+    "Paula",
+    "Quinn",
+    "Rosa",
+    "Rohan",
 ]
 OTHER_LAST_NAMES = [
-    "Abbott", "Barros", "Chen", "Dalton", "Eriksen", "Farrow", "Garcia", "Hayes", "Ito", "Jensen", "Keane", "Lowe",
-    "Mensah", "Nolan", "Ortiz", "Park", "Quigley", "Rossi", "Singh", "Thorne", "Usman", "Varga", "Wells", "Yates",
+    "Abbott",
+    "Barros",
+    "Chen",
+    "Dalton",
+    "Eriksen",
+    "Farrow",
+    "Garcia",
+    "Hayes",
+    "Ito",
+    "Jensen",
+    "Keane",
+    "Lowe",
+    "Mensah",
+    "Nolan",
+    "Ortiz",
+    "Park",
+    "Quigley",
+    "Rossi",
+    "Singh",
+    "Thorne",
+    "Usman",
+    "Varga",
+    "Wells",
+    "Yates",
     "Zhou",
 ]
 OTHER_JOB_TITLES = [
-    "Office Manager", "Finance Manager", "IT Manager", "Marketing Lead", "Operations Lead", "Account Manager",
-    "Project Manager", "Procurement Lead", "Sales Manager", "Administrator",
+    "Office Manager",
+    "Finance Manager",
+    "IT Manager",
+    "Marketing Lead",
+    "Operations Lead",
+    "Account Manager",
+    "Project Manager",
+    "Procurement Lead",
+    "Sales Manager",
+    "Administrator",
 ]
-OTHER_STATUSES = ["lead", "lead", "qualified", "customer", "lead", "customer", "qualified"]
+OTHER_STATUSES = [
+    "lead",
+    "lead",
+    "qualified",
+    "customer",
+    "lead",
+    "customer",
+    "qualified",
+]
 OTHER_CONTACTS = 51
 
 # name, organization, main contact, value, months ahead and day of the month, or
@@ -109,7 +261,13 @@ OPEN_DEALS = {
         ("Install scheduling", "Brightwater Solar", "Ana Costa", 44000, (1, 24)),
         ("Claims workflow", "Marlowe Insurance", "Li Wei", 48000, (2, 3)),
         ("Member app", "Pennant Sports Club", "Leo Marsh", 22000, (1, 19)),
-        ("Campus network upgrade", "Willow Creek Schools", "Fatima Haddad", 58000, (3, 12)),
+        (
+            "Campus network upgrade",
+            "Willow Creek Schools",
+            "Fatima Haddad",
+            58000,
+            (3, 12),
+        ),
         ("Job costing", "Ironwood Joinery", "Ruth Adeyemi", 16000, (1, 13)),
         ("Showroom displays", "Foxglove Interiors", "Maya Lund", 28000, (2, 17)),
     ],
@@ -126,7 +284,13 @@ OPEN_DEALS = {
     "negotiation": [
         ("Security review", "Marlowe Insurance", "Li Wei", 32000, (1, 10)),
         ("Payroll integration", "Oakhaven Care", "Grace Lindqvist", 48000, 15),
-        ("Three-year service contract", "Kestrel Freight", "Jonas Weber", 68000, (1, 14)),
+        (
+            "Three-year service contract",
+            "Kestrel Freight",
+            "Jonas Weber",
+            68000,
+            (1, 14),
+        ),
         ("Online store", "Summit Trail Outfitters", "Nora Hale", 26000, (1, 5)),
         ("Data migration", "Stonebridge Accounting", "Aisha Rahman", 18000, 3),
         ("Label printing", "Quarry Lane Brewing", "Ben Adler", 8000, (1, 3)),
@@ -169,8 +333,17 @@ LOSSES = [
 ]
 
 CLOSED_NAMES = [
-    "Onboarding package", "Service contract", "Renewal", "Reporting add-on", "Pilot program", "Team training",
-    "Upgrade", "Site survey", "Integration", "Support plan", "Data clean-up",
+    "Onboarding package",
+    "Service contract",
+    "Renewal",
+    "Reporting add-on",
+    "Pilot program",
+    "Team training",
+    "Upgrade",
+    "Site survey",
+    "Integration",
+    "Support plan",
+    "Data clean-up",
 ]
 CLOSED_CLIENTS = [
     ("Harbor & Pine", "Sam Carter"),
@@ -210,19 +383,34 @@ FOLLOW_UPS = [
 ]
 
 CALLS = [
-    "Called about contract terms", "Left a message about the site visit", "Talked through the rollout plan",
-    "Checked in on the budget", "Walked through the pricing", "Call with the project lead",
-    "Discussed the start date", "Went over the scope on a call",
+    "Called about contract terms",
+    "Left a message about the site visit",
+    "Talked through the rollout plan",
+    "Checked in on the budget",
+    "Walked through the pricing",
+    "Call with the project lead",
+    "Discussed the start date",
+    "Went over the scope on a call",
 ]
 EMAILS = [
-    "Sent updated pricing", "Sent the proposal", "Shared two customer references", "Emailed the contract draft",
-    "Answered their security questions", "Sent a summary of the meeting", "Sent the onboarding checklist",
+    "Sent updated pricing",
+    "Sent the proposal",
+    "Shared two customer references",
+    "Emailed the contract draft",
+    "Answered their security questions",
+    "Sent a summary of the meeting",
+    "Sent the onboarding checklist",
     "Confirmed the meeting time",
 ]
 NOTES = [
-    "Budget confirmed for next quarter", "Asked for two more references", "Decision expected after the board meeting",
-    "Comparing us with one other supplier", "Prefers email to phone calls", "New finance lead starts next month",
-    "Wants a phased rollout", "Renewal date is in their contract",
+    "Budget confirmed for next quarter",
+    "Asked for two more references",
+    "Decision expected after the board meeting",
+    "Comparing us with one other supplier",
+    "Prefers email to phone calls",
+    "New finance lead starts next month",
+    "Wants a phased rollout",
+    "Renewal date is in their contract",
 ]
 ACTIVITIES_PER_DEAL = 3
 CONTACTS_WITH_ACTIVITY = 44
@@ -264,9 +452,25 @@ def _open_walks(today: date) -> list[Walk]:
     walks = []
     for stage, rows in OPEN_DEALS.items():
         # Added bottom of the column first, because each goes in at the top.
-        for number, (name, organization, contact, value, due) in enumerate(reversed(rows)):
-            close_date = today - timedelta(days=due) if isinstance(due, int) else add_months(today, *due)
-            walks.append(Walk(name, organization, contact, value, close_date, path_to(stage), today - timedelta(1 + number)))
+        for number, (name, organization, contact, value, due) in enumerate(
+            reversed(rows)
+        ):
+            close_date = (
+                today - timedelta(days=due)
+                if isinstance(due, int)
+                else add_months(today, *due)
+            )
+            walks.append(
+                Walk(
+                    name,
+                    organization,
+                    contact,
+                    value,
+                    close_date,
+                    path_to(stage),
+                    today - timedelta(1 + number),
+                )
+            )
     return walks
 
 
@@ -279,9 +483,21 @@ def _won_walks(today: date) -> list[Walk]:
                 close_date = today.replace(day=max(1, today.day - 1 - number * 5))
             else:
                 close_date = add_months(today, -months_back, 28 - number * 5)
-            organization, contact = CLOSED_CLIENTS[(month_index * 3 + number) % len(CLOSED_CLIENTS)]
+            organization, contact = CLOSED_CLIENTS[
+                (month_index * 3 + number) % len(CLOSED_CLIENTS)
+            ]
             name = CLOSED_NAMES[(month_index + number * 2) % len(CLOSED_NAMES)]
-            walks.append(Walk(name, organization, contact, value, close_date, [*rules.OPEN_STAGES, "won"], close_date))
+            walks.append(
+                Walk(
+                    name,
+                    organization,
+                    contact,
+                    value,
+                    close_date,
+                    [*rules.OPEN_STAGES, "won"],
+                    close_date,
+                )
+            )
     return walks
 
 
@@ -289,15 +505,26 @@ def _lost_walks(today: date) -> list[Walk]:
     walks = []
     for number, (value, months_back, day, reached) in reversed(list(enumerate(LOSSES))):
         close_date = add_months(today, -months_back, day)
-        if close_date > today:
-            close_date = today
+        close_date = min(close_date, today)
         organization, contact = CLOSED_CLIENTS[(number * 2 + 5) % len(CLOSED_CLIENTS)]
         name = CLOSED_NAMES[(number * 3 + 1) % len(CLOSED_NAMES)]
-        walks.append(Walk(name, organization, contact, value, close_date, [*path_to(reached), "lost"], close_date))
+        walks.append(
+            Walk(
+                name,
+                organization,
+                contact,
+                value,
+                close_date,
+                [*path_to(reached), "lost"],
+                close_date,
+            )
+        )
     return walks
 
 
-def _add_people(conn: Connection, today: date) -> tuple[dict[str, int], dict[str, int], list[int]]:
+def _add_people(
+    conn: Connection, today: date
+) -> tuple[dict[str, int], dict[str, int], list[int]]:
     start = moment(today - timedelta(days=400), 1)
     org_ids = {}
     for name, slug, industry, notes in ORGANIZATIONS:
@@ -348,7 +575,9 @@ def _add_people(conn: Connection, today: date) -> tuple[dict[str, int], dict[str
     return org_ids, contact_ids, all_ids
 
 
-def _walk_deal(conn: Connection, walk: Walk, number: int, org_ids: dict, contact_ids: dict) -> tuple[int, date]:
+def _walk_deal(
+    conn: Connection, walk: Walk, number: int, org_ids: dict, contact_ids: dict
+) -> tuple[int, date]:
     """Adds a deal at New and moves it through each stage to where it ends up."""
     gap = 6 + number % 5
     steps = len(walk.stages) - 1
@@ -368,7 +597,9 @@ def _walk_deal(conn: Connection, walk: Walk, number: int, org_ids: dict, contact
     )
     for step, stage in enumerate(walk.stages[1:], start=1):
         day = walk.last_step - timedelta(days=gap * (steps - step))
-        rules.change_stage(conn, deal_id, stage, today=day, now=moment(day, number + step))
+        rules.change_stage(
+            conn, deal_id, stage, today=day, now=moment(day, number + step)
+        )
     return deal_id, first_day
 
 
@@ -401,7 +632,9 @@ def fill(conn: Connection, today: date) -> None:
                     "contact_id": None,
                     "description": description,
                     "occurred_at": moment(day, number),
-                    "follow_up_date": day + timedelta(days=3) if number % 9 == 0 else None,
+                    "follow_up_date": day + timedelta(days=3)
+                    if number % 9 == 0
+                    else None,
                     "follow_up_done": number % 9 == 0,
                 }
             )

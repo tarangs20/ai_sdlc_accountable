@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider, type DefaultOptions } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  type DefaultOptions,
+} from "@tanstack/react-query";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 
@@ -39,7 +43,10 @@ const router = createBrowserRouter([
       { path: "/deals", element: <Deals /> },
       { path: "/deals/:id", element: <Deal /> },
       { path: "/pipeline", element: <Pipeline /> },
-      { path: "*", element: <MissingRecord word="page" to="/" section="Dashboard" /> },
+      {
+        path: "*",
+        element: <MissingRecord word="page" to="/" section="Dashboard" />,
+      },
     ],
   },
 ]);

@@ -1,0 +1,17 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow git-ignored .env and installed or generated directories"
+paths = [
+  '''^\.env$''',
+  '''^\.git/''',
+  '''^\.venv/''',
+  '''^node_modules/''',
+  '''^frontend/node_modules/''',
+  '''^frontend/dist/''',
+  '''^\.pytest_cache/''',
+  '''^\.ruff_cache/''',
+  '''^test-results/''',
+  '''^playwright-report/''',
+]

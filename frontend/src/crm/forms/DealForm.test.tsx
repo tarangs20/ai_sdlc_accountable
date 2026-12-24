@@ -12,9 +12,24 @@ const ORGANIZATIONS = [
   { id: 2, name: "Lantern Hotels" },
 ];
 const CONTACTS = [
-  { id: 11, name: "Sam Carter", organization_id: 1, organization_name: "Harbor & Pine" },
-  { id: 12, name: "Elena Petrova", organization_id: 2, organization_name: "Lantern Hotels" },
-  { id: 13, name: "Mia Chen", organization_id: 1, organization_name: "Harbor & Pine" },
+  {
+    id: 11,
+    name: "Sam Carter",
+    organization_id: 1,
+    organization_name: "Harbor & Pine",
+  },
+  {
+    id: 12,
+    name: "Elena Petrova",
+    organization_id: 2,
+    organization_name: "Lantern Hotels",
+  },
+  {
+    id: 13,
+    name: "Mia Chen",
+    organization_id: 1,
+    organization_name: "Harbor & Pine",
+  },
 ];
 
 const DEAL: Deal = {
@@ -33,7 +48,12 @@ const DEAL: Deal = {
 };
 
 function api(extra = {}) {
-  return mockApi({ "GET /meta": META, "GET /organizations": ORGANIZATIONS, "GET /contacts": CONTACTS, ...extra });
+  return mockApi({
+    "GET /meta": META,
+    "GET /organizations": ORGANIZATIONS,
+    "GET /contacts": CONTACTS,
+    ...extra,
+  });
 }
 
 function field(label: string) {
@@ -58,7 +78,9 @@ describe("adding a deal", () => {
     api();
     renderApp(<DealForm onClose={vi.fn()} />);
     await ready();
-    expect((screen.getByLabelText("Stage") as HTMLSelectElement).value).toBe("new");
+    expect((screen.getByLabelText("Stage") as HTMLSelectElement).value).toBe(
+      "new",
+    );
     expect(field("Probability").value).toBe("5");
     expect(field("Close date").value).toBe("");
   });
@@ -67,7 +89,9 @@ describe("adding a deal", () => {
     api();
     renderApp(<DealForm defaultStage="negotiation" onClose={vi.fn()} />);
     await ready();
-    expect((screen.getByLabelText("Stage") as HTMLSelectElement).value).toBe("negotiation");
+    expect((screen.getByLabelText("Stage") as HTMLSelectElement).value).toBe(
+      "negotiation",
+    );
     expect(field("Probability").value).toBe("70");
   });
 
@@ -84,7 +108,9 @@ describe("adding a deal", () => {
     renderApp(<DealForm onClose={vi.fn()} />);
     await ready();
     await user().click(screen.getByRole("button", { name: "Save deal" }));
-    const alerts = (await screen.findAllByRole("alert")).map((alert) => alert.textContent);
+    const alerts = (await screen.findAllByRole("alert")).map(
+      (alert) => alert.textContent,
+    );
     expect(alerts).toEqual([
       "Enter a name",
       "Choose an organization",
@@ -100,18 +126,25 @@ describe("adding a deal", () => {
     await ready();
     await user().type(field("Value"), value);
     await user().click(screen.getByRole("button", { name: "Save deal" }));
-    expect(await screen.findByText("Enter a whole number of dollars, zero or more")).toBeTruthy();
+    expect(
+      await screen.findByText("Enter a whole number of dollars, zero or more"),
+    ).toBeTruthy();
   });
 
-  it.each(["101", "12.5", "high"])("refuses a probability of %s", async (value) => {
-    api();
-    renderApp(<DealForm onClose={vi.fn()} />);
-    await ready();
-    await user().clear(field("Probability"));
-    await user().type(field("Probability"), value);
-    await user().click(screen.getByRole("button", { name: "Save deal" }));
-    expect(await screen.findByText("Enter a whole number from 0 to 100")).toBeTruthy();
-  });
+  it.each(["101", "12.5", "high"])(
+    "refuses a probability of %s",
+    async (value) => {
+      api();
+      renderApp(<DealForm onClose={vi.fn()} />);
+      await ready();
+      await user().clear(field("Probability"));
+      await user().type(field("Probability"), value);
+      await user().click(screen.getByRole("button", { name: "Save deal" }));
+      expect(
+        await screen.findByText("Enter a whole number from 0 to 100"),
+      ).toBeTruthy();
+    },
+  );
 
   it("saves what's shown", async () => {
     const calls = api({ "POST /deals": () => ({ status: 201, body: DEAL }) });
@@ -139,12 +172,21 @@ describe("adding a deal", () => {
 
   it("refuses a future close date for a won deal before it reaches the server", async () => {
     const calls = api();
-    renderApp(<DealForm record={{ ...DEAL, stage: "won", close_date: "2020-01-01" }} onClose={vi.fn()} />);
+    renderApp(
+      <DealForm
+        record={{ ...DEAL, stage: "won", close_date: "2020-01-01" }}
+        onClose={vi.fn()}
+      />,
+    );
     await ready();
     await user().clear(field("Close date"));
     await user().type(field("Close date"), "2999-01-01");
     await user().click(screen.getByRole("button", { name: "Save deal" }));
-    expect(await screen.findByText("A won or lost deal can't have a close date in the future")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "A won or lost deal can't have a close date in the future",
+      ),
+    ).toBeTruthy();
     expect(calls.some((call) => call.method === "PATCH")).toBe(false);
   });
 
@@ -155,18 +197,30 @@ describe("adding a deal", () => {
     await user().clear(field("Close date"));
     await user().type(field("Close date"), "2999-01-01");
     await user().click(screen.getByRole("button", { name: "Save deal" }));
-    await waitFor(() => expect(calls.some((call) => call.method === "PATCH")).toBe(true));
+    await waitFor(() =>
+      expect(calls.some((call) => call.method === "PATCH")).toBe(true),
+    );
   });
 
   it("shows a server error beside its field and stays open", async () => {
     api({
       "POST /deals": () => ({
         status: 422,
-        body: { detail: "Check the form.", fields: { value: "That's too large" } },
+        body: {
+          detail: "Check the form.",
+          fields: { value: "That's too large" },
+        },
       }),
     });
     const onClose = vi.fn();
-    renderApp(<DealForm defaultStage="won" defaultOrganizationId={1} defaultContactId={11} onClose={onClose} />);
+    renderApp(
+      <DealForm
+        defaultStage="won"
+        defaultOrganizationId={1}
+        defaultContactId={11}
+        onClose={onClose}
+      />,
+    );
     await ready();
     await user().type(field("Name"), "Won deal");
     await user().type(field("Value"), "100");
@@ -183,7 +237,9 @@ describe("linked pickers", () => {
     await ready();
     await choose("Organization", "Lantern Hotels");
     await user().click(picker("Main contact"));
-    const names = within(await screen.findByRole("listbox")).getAllByRole("option");
+    const names = within(await screen.findByRole("listbox")).getAllByRole(
+      "option",
+    );
     expect(names).toHaveLength(1);
     expect(names[0].textContent).toContain("Elena Petrova");
   });
@@ -193,7 +249,9 @@ describe("linked pickers", () => {
     renderApp(<DealForm onClose={vi.fn()} />);
     await ready();
     await user().click(picker("Main contact"));
-    expect(within(await screen.findByRole("listbox")).getAllByRole("option")).toHaveLength(3);
+    expect(
+      within(await screen.findByRole("listbox")).getAllByRole("option"),
+    ).toHaveLength(3);
   });
 
   it("fills in the organization when a contact is chosen first", async () => {
@@ -206,17 +264,36 @@ describe("linked pickers", () => {
 
   it("leaves the chosen organization alone when a contact from elsewhere is kept", async () => {
     api();
-    renderApp(<DealForm record={{ ...DEAL, main_contact_id: 12, main_contact_name: "Elena Petrova" }} onClose={vi.fn()} />);
+    renderApp(
+      <DealForm
+        record={{
+          ...DEAL,
+          main_contact_id: 12,
+          main_contact_name: "Elena Petrova",
+        }}
+        onClose={vi.fn()}
+      />,
+    );
     await ready();
     expect(picker("Organization").textContent).toContain("Harbor & Pine");
-    await waitFor(() => expect(picker("Main contact").textContent).toContain("Elena Petrova"));
+    await waitFor(() =>
+      expect(picker("Main contact").textContent).toContain("Elena Petrova"),
+    );
   });
 
   it("fills in the organization for a contact's Add deal button", async () => {
     api();
-    renderApp(<DealForm defaultContactId={12} defaultOrganizationId={2} onClose={vi.fn()} />);
+    renderApp(
+      <DealForm
+        defaultContactId={12}
+        defaultOrganizationId={2}
+        onClose={vi.fn()}
+      />,
+    );
     await ready();
-    await waitFor(() => expect(picker("Main contact").textContent).toContain("Elena Petrova"));
+    await waitFor(() =>
+      expect(picker("Main contact").textContent).toContain("Elena Petrova"),
+    );
     expect(picker("Organization").textContent).toContain("Lantern Hotels");
   });
 });
@@ -224,25 +301,49 @@ describe("linked pickers", () => {
 describe("a contact added from the picker", () => {
   it("clears the organization's error when it fills the organization in", async () => {
     api({
-      "POST /contacts": { id: 14, name: "Brand new", organization_id: 2, organization_name: "Lantern Hotels", status: "lead", deals: [] },
+      "POST /contacts": {
+        id: 14,
+        name: "Brand new",
+        organization_id: 2,
+        organization_name: "Lantern Hotels",
+        status: "lead",
+        deals: [],
+      },
     });
     renderApp(<DealForm onClose={vi.fn()} />);
     await ready();
     await user().click(screen.getByRole("button", { name: "Save deal" }));
     await screen.findByText("Choose a main contact", { selector: "p" });
-    expect(screen.getByText("Choose an organization", { selector: "p" })).toBeTruthy();
+    expect(
+      screen.getByText("Choose an organization", { selector: "p" }),
+    ).toBeTruthy();
 
     await user().click(picker("Main contact"));
-    await user().type(await screen.findByPlaceholderText("Search contacts"), "Brand new");
-    await user().click(await screen.findByRole("option", { name: /Add "Brand new"/ }));
+    await user().type(
+      await screen.findByPlaceholderText("Search contacts"),
+      "Brand new",
+    );
+    await user().click(
+      await screen.findByRole("option", { name: /Add "Brand new"/ }),
+    );
     const form = await screen.findByRole("dialog", { name: "Add contact" });
-    await user().click(within(form).getByRole("combobox", { name: "Organization" }));
-    await user().click(await screen.findByRole("option", { name: "Lantern Hotels" }));
-    await user().click(within(form).getByRole("button", { name: "Save contact" }));
+    await user().click(
+      within(form).getByRole("combobox", { name: "Organization" }),
+    );
+    await user().click(
+      await screen.findByRole("option", { name: "Lantern Hotels" }),
+    );
+    await user().click(
+      within(form).getByRole("button", { name: "Save contact" }),
+    );
 
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Add contact" })).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Add contact" })).toBeNull(),
+    );
     expect(picker("Organization").textContent).toContain("Lantern Hotels");
-    expect(screen.queryByText("Choose an organization", { selector: "p" })).toBeNull();
+    expect(
+      screen.queryByText("Choose an organization", { selector: "p" }),
+    ).toBeNull();
   });
 });
 
@@ -288,8 +389,13 @@ describe("changing the stage", () => {
     await user().type(field("Close date"), "2026-10-20");
     await user().click(screen.getByRole("button", { name: "Save deal" }));
 
-    await waitFor(() => expect(calls.some((call) => call.method === "PATCH")).toBe(true));
-    const saved = calls.find((call) => call.method === "PATCH")?.body as Record<string, unknown>;
+    await waitFor(() =>
+      expect(calls.some((call) => call.method === "PATCH")).toBe(true),
+    );
+    const saved = calls.find((call) => call.method === "PATCH")?.body as Record<
+      string,
+      unknown
+    >;
     expect(saved.stage).toBe("won");
     expect(saved.probability).toBe(90);
     expect(saved.close_date).toBe("2026-10-20");
@@ -297,7 +403,12 @@ describe("changing the stage", () => {
 });
 
 describe("a close date that's been typed", () => {
-  const WON: Deal = { ...DEAL, stage: "won", probability: 100, close_date: "2026-10-01" };
+  const WON: Deal = {
+    ...DEAL,
+    stage: "won",
+    probability: 100,
+    close_date: "2026-10-01",
+  };
 
   async function typeDate(date: string) {
     await user().clear(field("Close date"));
@@ -334,8 +445,13 @@ describe("a close date that's been typed", () => {
     await typeDate("2027-03-15");
     await stage("negotiation");
     await user().click(screen.getByRole("button", { name: "Save deal" }));
-    await waitFor(() => expect(calls.some((call) => call.method === "PATCH")).toBe(true));
-    expect(calls.find((call) => call.method === "PATCH")?.body).toMatchObject({ close_date: "2027-03-15", stage: "negotiation" });
+    await waitFor(() =>
+      expect(calls.some((call) => call.method === "PATCH")).toBe(true),
+    );
+    expect(calls.find((call) => call.method === "PATCH")?.body).toMatchObject({
+      close_date: "2027-03-15",
+      stage: "negotiation",
+    });
   });
 
   it("comes back after a trip through Won", async () => {
@@ -394,7 +510,9 @@ describe("a close date that's been typed", () => {
     await stage("qualified");
     expect(screen.getByText("Choose a close date")).toBeTruthy();
     await stage("won");
-    await waitFor(() => expect(screen.queryByText("Choose a close date")).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByText("Choose a close date")).toBeNull(),
+    );
   });
 });
 
@@ -435,15 +553,36 @@ describe("what else has been typed", () => {
   });
 
   it("stays when a new organization is added from the picker", async () => {
-    api({ "POST /organizations": { id: 3, name: "Brand new", website: null, industry: null, notes: null, contacts: [], deals: [] } });
+    api({
+      "POST /organizations": {
+        id: 3,
+        name: "Brand new",
+        website: null,
+        industry: null,
+        notes: null,
+        contacts: [],
+        deals: [],
+      },
+    });
     renderApp(<DealForm onClose={vi.fn()} />);
     await ready();
     await typeTheBasics();
     await user().click(picker("Organization"));
-    await user().type(await screen.findByPlaceholderText("Search organizations"), "Brand new");
-    await user().click(await screen.findByRole("option", { name: /Add "Brand new"/ }));
-    await user().click(await screen.findByRole("button", { name: "Save organization" }));
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Save organization" })).toBeNull());
+    await user().type(
+      await screen.findByPlaceholderText("Search organizations"),
+      "Brand new",
+    );
+    await user().click(
+      await screen.findByRole("option", { name: /Add "Brand new"/ }),
+    );
+    await user().click(
+      await screen.findByRole("button", { name: "Save organization" }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Save organization" }),
+      ).toBeNull(),
+    );
     expect(field("Name").value).toBe("Typed name");
     expect(field("Value").value).toBe("1234");
   });
@@ -463,16 +602,29 @@ describe("when something goes wrong", () => {
   it("closes and says so if its lists can't be read", async () => {
     const failure = vi.spyOn(toast, "error");
     const onClose = vi.fn();
-    api({ "GET /contacts": () => ({ status: 500, body: { detail: "Something went wrong." } }) });
+    api({
+      "GET /contacts": () => ({
+        status: 500,
+        body: { detail: "Something went wrong." },
+      }),
+    });
     renderApp(<DealForm onClose={onClose} />);
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(failure).toHaveBeenCalledWith("Couldn't open the form. Try again.", expect.anything());
+    expect(failure).toHaveBeenCalledWith(
+      "Couldn't open the form. Try again.",
+      expect.anything(),
+    );
   });
 
   it("does the same for the organizations list and the stages", async () => {
     for (const route of ["GET /organizations", "GET /meta"]) {
       const onClose = vi.fn();
-      api({ [route]: () => ({ status: 500, body: { detail: "Something went wrong." } }) });
+      api({
+        [route]: () => ({
+          status: 500,
+          body: { detail: "Something went wrong." },
+        }),
+      });
       const view = renderApp(<DealForm onClose={onClose} />);
       await waitFor(() => expect(onClose).toHaveBeenCalled());
       view.unmount();
@@ -498,8 +650,13 @@ describe("blank links", () => {
 
     await user().click(screen.getByRole("button", { name: "Save deal" }));
 
-    await waitFor(() => expect(calls.some((call) => call.method === "PATCH")).toBe(true));
-    const saved = calls.find((call) => call.method === "PATCH")?.body as Record<string, unknown>;
+    await waitFor(() =>
+      expect(calls.some((call) => call.method === "PATCH")).toBe(true),
+    );
+    const saved = calls.find((call) => call.method === "PATCH")?.body as Record<
+      string,
+      unknown
+    >;
     expect(saved.organization_id).toBeNull();
     expect(saved.main_contact_id).toBeNull();
   });
@@ -510,6 +667,10 @@ describe("the dialog", () => {
     api();
     renderApp(<DealForm record={DEAL} onClose={vi.fn()} />);
     await ready();
-    expect(within(screen.getByRole("dialog")).getByRole("heading", { name: "Edit deal" })).toBeTruthy();
+    expect(
+      within(screen.getByRole("dialog")).getByRole("heading", {
+        name: "Edit deal",
+      }),
+    ).toBeTruthy();
   });
 });

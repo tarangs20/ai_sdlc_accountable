@@ -48,8 +48,13 @@ def database_path() -> Path:
     return Path(os.environ.get("ACCOUNTABLE_DB") or DEFAULT_PATH).resolve()
 
 
-def _make_engine(path: Path, *, foreign_keys: bool = True, **connect_args: object) -> Engine:
-    made = create_engine(URL.create("sqlite", database=str(path)), connect_args={"timeout": 30, **connect_args})
+def _make_engine(
+    path: Path, *, foreign_keys: bool = True, **connect_args: object
+) -> Engine:
+    made = create_engine(
+        URL.create("sqlite", database=str(path)),
+        connect_args={"timeout": 30, **connect_args},
+    )
 
     @event.listens_for(made, "connect")
     def set_foreign_keys(connection: sqlite3.Connection, _record: object) -> None:

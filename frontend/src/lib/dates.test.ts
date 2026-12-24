@@ -6,7 +6,14 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-const ZONES = ["America/Los_Angeles", "America/New_York", "UTC", "Asia/Tokyo", "Asia/Kolkata", "Pacific/Auckland"];
+const ZONES = [
+  "America/Los_Angeles",
+  "America/New_York",
+  "UTC",
+  "Asia/Tokyo",
+  "Asia/Kolkata",
+  "Pacific/Auckland",
+];
 
 describe("plain dates", () => {
   it("read as written", () => {

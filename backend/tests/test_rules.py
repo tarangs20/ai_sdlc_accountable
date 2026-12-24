@@ -1,12 +1,11 @@
 from datetime import date, timedelta
 
 import pytest
-from conftest import NOW, TODAY
-from sqlalchemy import select
-
 from accountable import db
 from accountable.crm import rules
 from accountable.crm.tables import stage_changes
+from conftest import NOW, TODAY
+from sqlalchemy import select
 
 
 def move(deal_id: int, stage: str, **given):
@@ -17,7 +16,9 @@ def move(deal_id: int, stage: str, **given):
 def history(deal_id: int) -> list[tuple[str, str]]:
     with db.reading() as conn:
         rows = conn.execute(
-            select(stage_changes).where(stage_changes.c.deal_id == deal_id).order_by(stage_changes.c.id)
+            select(stage_changes)
+            .where(stage_changes.c.deal_id == deal_id)
+            .order_by(stage_changes.c.id)
         )
         return [(row.from_stage, row.to_stage) for row in rows]
 
@@ -36,7 +37,11 @@ def test_to_an_open_stage(make, deal_row, contact_row, stage, probability):
     move(deal, stage)
 
     row = deal_row(deal)
-    assert (row.stage, row.probability, row.close_date) == (stage, probability, EXPECTED_CLOSE)
+    assert (row.stage, row.probability, row.close_date) == (
+        stage,
+        probability,
+        EXPECTED_CLOSE,
+    )
     assert contact_row(contact).status == "lead"
     assert history(deal) == [("new", stage)]
 
@@ -75,7 +80,11 @@ def test_from_closed_back_to_an_open_stage(make, deal_row, contact_row, closed):
     move(deal, "proposal")
 
     row = deal_row(deal)
-    assert (row.stage, row.probability, row.close_date) == ("proposal", 40, date(2026, 9, 1))
+    assert (row.stage, row.probability, row.close_date) == (
+        "proposal",
+        40,
+        date(2026, 9, 1),
+    )
     assert contact_row(contact).status == "customer"
     assert history(deal) == [(closed, "proposal")]
 
@@ -138,7 +147,9 @@ def test_moving_to_qualified_leaves_the_contacts_status_alone(make, contact_row)
     assert contact_row(contact).status == "lead"
 
 
-def test_a_deal_added_at_won_makes_its_contact_a_customer_with_no_stage_change(make, contact_row, deal_row):
+def test_a_deal_added_at_won_makes_its_contact_a_customer_with_no_stage_change(
+    make, contact_row, deal_row
+):
     contact = make.contact(status="lead")
     deal = make.deal(stage="won", main_contact_id=contact, close_date=TODAY)
     assert contact_row(contact).status == "customer"
@@ -151,10 +162,9 @@ def test_a_failure_partway_leaves_nothing_changed(make, deal_row, contact_row):
     deal = make.deal(stage="negotiation", main_contact_id=contact)
     before = deal_row(deal)
 
-    with pytest.raises(RuntimeError):
-        with db.writing() as conn:
-            rules.change_stage(conn, deal, "won", today=TODAY, now=NOW)
-            raise RuntimeError("the power went out")
+    with pytest.raises(RuntimeError), db.writing() as conn:
+        rules.change_stage(conn, deal, "won", today=TODAY, now=NOW)
+        raise RuntimeError("the power went out")
 
     assert deal_row(deal) == before
     assert contact_row(contact).status == "lead"
@@ -187,5 +197,3 @@ def test_usual_probabilities_are_the_intents():
         "won": 100,
         "lost": 0,
     }
-
-

@@ -12,7 +12,13 @@ const TONES = {
 
 export type ChipTone = keyof typeof TONES;
 
-export function Chip({ tone, children }: { tone: ChipTone; children: ReactNode }) {
+export function Chip({
+  tone,
+  children,
+}: {
+  tone: ChipTone;
+  children: ReactNode;
+}) {
   return (
     <span
       className={`inline-flex h-[22px] items-center rounded-full px-2.5 text-[13px] leading-[18px] font-semibold whitespace-nowrap ${TONES[tone]}`}

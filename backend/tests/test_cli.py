@@ -1,10 +1,15 @@
 import io
 
 import pytest
-from sqlalchemy import func, select
-
 from accountable import cli, db
-from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
+from accountable.crm.tables import (
+    activities,
+    contacts,
+    deals,
+    organizations,
+    stage_changes,
+)
+from sqlalchemy import func, select
 
 
 def counts() -> dict[str, int]:
@@ -27,11 +32,19 @@ def with_records(make):
     make.activity(deal_id=deal)
 
 
-EMPTY = {"organizations": 0, "contacts": 0, "deals": 0, "activities": 0, "stage_changes": 0}
+EMPTY = {
+    "organizations": 0,
+    "contacts": 0,
+    "deals": 0,
+    "activities": 0,
+    "stage_changes": 0,
+}
 
 
 @pytest.mark.parametrize("command", ["seed", "empty"])
-def test_shows_what_will_be_lost_and_needs_yes(with_records, monkeypatch, capsys, command):
+def test_shows_what_will_be_lost_and_needs_yes(
+    with_records, monkeypatch, capsys, command
+):
     answer(monkeypatch, "yes\n")
     assert cli.main([command]) == 0
     output = capsys.readouterr().out
@@ -44,14 +57,21 @@ def test_counts_read_naturally_when_there_are_several(make, monkeypatch, capsys)
     make.organization()
     answer(monkeypatch, "no\n")
     cli.main(["empty"])
-    assert "2 organizations, 0 contacts, 0 deals, 0 activities" in capsys.readouterr().out
+    assert (
+        "2 organizations, 0 contacts, 0 deals, 0 activities" in capsys.readouterr().out
+    )
 
 
 def test_seed_replaces_everything_with_the_sample_data(with_records, monkeypatch):
     answer(monkeypatch, "yes\n")
     cli.main(["seed"])
     after = counts()
-    assert (after["organizations"], after["contacts"], after["deals"], after["activities"]) == (24, 75, 80, 300)
+    assert (
+        after["organizations"],
+        after["contacts"],
+        after["deals"],
+        after["activities"],
+    ) == (24, 75, 80, 300)
 
 
 def test_empty_removes_every_record(with_records, monkeypatch):
@@ -70,7 +90,9 @@ def test_any_other_answer_wipes_nothing(with_records, monkeypatch, command, repl
 
 
 @pytest.mark.parametrize("command", ["seed", "empty"])
-def test_nobody_at_the_keyboard_wipes_nothing(with_records, monkeypatch, capsys, command):
+def test_nobody_at_the_keyboard_wipes_nothing(
+    with_records, monkeypatch, capsys, command
+):
     before = counts()
     answer(monkeypatch, "")
     assert cli.main([command]) == 1

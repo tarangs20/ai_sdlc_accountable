@@ -15,7 +15,8 @@ type Props = {
  * message across the top, which tries again by itself.
  */
 export function LoadFailed({ error, onRetry, onPage, keeping }: Props) {
-  if (!error || (error instanceof ApiError && error.kind === "connection")) return null;
+  if (!error || (error instanceof ApiError && error.kind === "connection"))
+    return null;
 
   const tryAgain = (
     <button type="button" className="btn btn-secondary" onClick={onRetry}>

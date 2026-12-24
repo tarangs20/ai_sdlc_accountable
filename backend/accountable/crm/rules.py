@@ -43,7 +43,11 @@ def expected_revenue(value: int, probability: int) -> int:
 
 def expected_total(rows: Iterable[Any]) -> int:
     """Adds up the expected revenue of open deals, rounding each deal first."""
-    return sum(expected_revenue(row.value, row.probability) for row in rows if row.stage in OPEN_STAGES)
+    return sum(
+        expected_revenue(row.value, row.probability)
+        for row in rows
+        if row.stage in OPEN_STAGES
+    )
 
 
 def is_late(stage: str, close_date: date, today: date) -> bool:
@@ -60,7 +64,9 @@ class StageResult:
 
 
 def top_position(conn: Connection, stage: str) -> int:
-    lowest = conn.scalar(select(func.min(deals.c.position)).where(deals.c.stage == stage))
+    lowest = conn.scalar(
+        select(func.min(deals.c.position)).where(deals.c.stage == stage)
+    )
     return 0 if lowest is None else lowest - 1
 
 
@@ -68,14 +74,20 @@ def _make_customer(conn: Connection, contact_id: int | None) -> str | None:
     """Returns the contact's name if this made them a customer."""
     if contact_id is None:
         return None
-    contact = conn.execute(select(contacts).where(contacts.c.id == contact_id)).one_or_none()
+    contact = conn.execute(
+        select(contacts).where(contacts.c.id == contact_id)
+    ).one_or_none()
     if contact is None or contact.status == "customer":
         return None
-    conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer"))
+    conn.execute(
+        update(contacts).where(contacts.c.id == contact_id).values(status="customer")
+    )
     return contact.name
 
 
-def add_deal(conn: Connection, values: dict[str, Any], *, today: date, now: datetime) -> int:
+def add_deal(
+    conn: Connection, values: dict[str, Any], *, today: date, now: datetime
+) -> int:
     """Adds a deal at the top of its column. Nothing moved, so no stage change is recorded."""
     stage = values["stage"]
     row = dict(values)
@@ -124,7 +136,9 @@ def change_stage(
 
     values: dict[str, Any] = {
         "stage": new_stage,
-        "probability": USUAL_PROBABILITY[new_stage] if probability is None else probability,
+        "probability": USUAL_PROBABILITY[new_stage]
+        if probability is None
+        else probability,
         "updated_at": now,
     }
     result = StageResult(changed=True)
@@ -143,10 +157,14 @@ def change_stage(
     return result
 
 
-def place_deal(conn: Connection, deal_id: int, stage: str, before_deal_id: int | None) -> None:
+def place_deal(
+    conn: Connection, deal_id: int, stage: str, before_deal_id: int | None
+) -> None:
     """Puts a deal just above another in the column, or at the end, and renumbers the column."""
     others = conn.scalars(
-        select(deals.c.id).where(deals.c.stage == stage, deals.c.id != deal_id).order_by(deals.c.position, deals.c.id)
+        select(deals.c.id)
+        .where(deals.c.stage == stage, deals.c.id != deal_id)
+        .order_by(deals.c.position, deals.c.id)
     ).all()
     order = list(others)
     place = order.index(before_deal_id) if before_deal_id in order else len(order)

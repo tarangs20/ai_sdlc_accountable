@@ -4,7 +4,12 @@ import { money } from "../../lib/money";
 import { STAGE_NAMES } from "../deals";
 import type { Dashboard, Stage } from "../queries";
 import { ChartTooltip } from "./ChartTooltip";
-import { FUNNEL_ROUND as ROUND, FUNNEL_SIDE as SIDE, funnelWidths, useSize } from "./geometry";
+import {
+  FUNNEL_ROUND as ROUND,
+  FUNNEL_SIDE as SIDE,
+  funnelWidths,
+  useSize,
+} from "./geometry";
 import { STAGE_COLORS } from "./stageColors";
 
 const GAP = 2;
@@ -52,7 +57,12 @@ function Segment({ index, stages, width, height }: SegmentProps) {
         strokeWidth={ROUND}
         strokeLinejoin="round"
       />
-      <text x={middle} y={centerY + 5} textAnchor="middle" style={{ fill: ink, font: "600 14px var(--font-sans)" }}>
+      <text
+        x={middle}
+        y={centerY + 5}
+        textAnchor="middle"
+        style={{ fill: ink, font: "600 14px var(--font-sans)" }}
+      >
         {STAGE_NAMES[stage.stage]}
       </text>
       <line
@@ -84,7 +94,10 @@ function Segment({ index, stages, width, height }: SegmentProps) {
             x={width - PILL.width / 2}
             y={join + 4}
             textAnchor="middle"
-            style={{ fill: "var(--color-ink)", font: "500 12px var(--font-mono)" }}
+            style={{
+              fill: "var(--color-ink)",
+              font: "500 12px var(--font-mono)",
+            }}
           >
             {stage.carried}%
           </text>
@@ -94,22 +107,47 @@ function Segment({ index, stages, width, height }: SegmentProps) {
   );
 }
 
-function Tip({ active, payload }: { active?: boolean; payload?: { payload: Row }[] }) {
+function Tip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: { payload: Row }[];
+}) {
   const row = payload?.[0]?.payload;
   if (!active || !row) return null;
-  return <ChartTooltip value={money(row.value)} label={`reached ${STAGE_NAMES[row.stage as Stage]}`} />;
+  return (
+    <ChartTooltip
+      value={money(row.value)}
+      label={`reached ${STAGE_NAMES[row.stage as Stage]}`}
+    />
+  );
 }
 
 export function SalesFunnel({ stages }: { stages: Dashboard["funnel"] }) {
   const { ref, size } = useSize();
-  const rows: Row[] = stages.map((stage) => ({ ...stage, name: STAGE_NAMES[stage.stage] }));
+  const rows: Row[] = stages.map((stage) => ({
+    ...stage,
+    name: STAGE_NAMES[stage.stage],
+  }));
   const shown = size.width > SIDE && size.height > 0;
-  const summary = stages.map((stage) => `${STAGE_NAMES[stage.stage]} ${money(stage.value)}`).join(", ");
+  const summary = stages
+    .map((stage) => `${STAGE_NAMES[stage.stage]} ${money(stage.value)}`)
+    .join(", ");
 
   return (
-    <div ref={ref} role="img" aria-label={`Sales funnel, value reaching each stage: ${summary}`} className="mt-2 min-h-0 flex-1">
+    <div
+      ref={ref}
+      role="img"
+      aria-label={`Sales funnel, value reaching each stage: ${summary}`}
+      className="mt-2 min-h-0 flex-1"
+    >
       {shown && (
-        <FunnelChart width={size.width} height={size.height} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+        <FunnelChart
+          width={size.width}
+          height={size.height}
+          margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+        >
           <Tooltip content={<Tip />} />
           <Funnel
             data={rows}
@@ -118,7 +156,9 @@ export function SalesFunnel({ stages }: { stages: Dashboard["funnel"] }) {
             isAnimationActive={false}
             shape={({ payload }: { payload?: Row }) => (
               <Segment
-                index={stages.findIndex((stage) => stage.stage === payload?.stage)}
+                index={stages.findIndex(
+                  (stage) => stage.stage === payload?.stage,
+                )}
                 stages={stages}
                 width={size.width}
                 height={size.height}

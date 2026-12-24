@@ -2,7 +2,15 @@ import { Link } from "react-router";
 
 import { PageHeader } from "./PageHeader";
 
-export function MissingRecord({ word, to, section }: { word: string; to: string; section: string }) {
+export function MissingRecord({
+  word,
+  to,
+  section,
+}: {
+  word: string;
+  to: string;
+  section: string;
+}) {
   return (
     <>
       <PageHeader title={`This ${word} no longer exists`} />

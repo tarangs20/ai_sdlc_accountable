@@ -11,12 +11,13 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { availableParallelism, tmpdir, totalmem } from "node:os";
 import path from "node:path";
 
-import { ROOT, setup, start } from "./setup.mjs";
+import { ROOT, frontendTsc, setup, start } from "./setup.mjs";
 import { chooseWorkers } from "./test-plan.mjs";
 import { readPlaywright, readPytest, readVitest, summarize } from "./test-report.mjs";
 
 setup();
 
+const quick = process.argv.includes("--quick");
 const startedAt = performance.now();
 
 let workers;
@@ -53,7 +54,7 @@ const quickChecks = [
   {
     name: "Type check",
     command: node,
-    args: [bin("typescript", "bin", "tsc"), "--noEmit", "-p", "frontend"],
+    args: [frontendTsc(), "--noEmit", "-p", "frontend"],
   },
   {
     name: "Backend",
@@ -119,11 +120,13 @@ function run(layer) {
 
 const finished = await Promise.all(quickChecks.map(run));
 
-console.log(`\nEnd-to-end tests, on ${workers} ${workers === 1 ? "worker" : "workers"}\n`);
-finished.push(await run(browserLayer("End-to-end", "main", workers)));
+if (!quick) {
+  console.log(`\nEnd-to-end tests, on ${workers} ${workers === 1 ? "worker" : "workers"}\n`);
+  finished.push(await run(browserLayer("End-to-end", "main", workers)));
 
-console.log("\nSpeed tests, on their own\n");
-finished.push(await run(browserLayer("Speed", "speed", 1)));
+  console.log("\nSpeed tests, on their own\n");
+  finished.push(await run(browserLayer("Speed", "speed", 1)));
+}
 
 rmSync(folder, { recursive: true, force: true });
 

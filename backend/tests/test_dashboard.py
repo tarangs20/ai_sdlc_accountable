@@ -28,7 +28,13 @@ def test_an_empty_database(api):
     assert all(item["revenue"] == 0 and item["deals"] == 0 for item in body["months"])
     assert [stage["value"] for stage in body["band"]] == [0, 0, 0, 0]
     assert [stage["value"] for stage in body["funnel"]] == [0, 0, 0, 0, 0]
-    assert [stage["carried"] for stage in body["funnel"]] == [None, None, None, None, None]
+    assert [stage["carried"] for stage in body["funnel"]] == [
+        None,
+        None,
+        None,
+        None,
+        None,
+    ]
     assert body["follow_ups"] == {"overdue": 0, "upcoming": 0, "items": []}
     assert body["recent"] == []
 
@@ -41,7 +47,9 @@ def test_summary_counts(api, make):
     deal = make.deal("Plain")
     make.activity(deal_id=deal, follow_up_date=TODAY - timedelta(days=1))
     make.activity(deal_id=deal, follow_up_date=TODAY - timedelta(days=9))
-    make.activity(deal_id=deal, follow_up_date=TODAY - timedelta(days=2), follow_up_done=True)
+    make.activity(
+        deal_id=deal, follow_up_date=TODAY - timedelta(days=2), follow_up_done=True
+    )
     make.activity(deal_id=deal, follow_up_date=TODAY)
 
     body = dashboard(api)
@@ -95,12 +103,17 @@ def test_the_twelve_month_series_covers_the_current_month_with_gaps_as_zero(api,
 
     body = dashboard(api)
 
-    assert [item["month"] for item in body["months"]][0] == "2025-11"
+    assert body["months"][0]["month"] == "2025-11"
     assert [item["month"] for item in body["months"]][-1] == "2026-10"
     assert [item["label"] for item in body["months"]][:3] == ["Nov", "Dec", "Jan"]
     assert month(body, "2026-10")["revenue"] == 10
     assert month(body, "2025-11")["revenue"] == 20
-    assert month(body, "2026-05") == {"month": "2026-05", "label": "May", "revenue": 0, "deals": 0}
+    assert month(body, "2026-05") == {
+        "month": "2026-05",
+        "label": "May",
+        "revenue": 0,
+        "deals": 0,
+    }
     assert sum(item["revenue"] for item in body["months"]) == 30
 
 
@@ -143,13 +156,35 @@ def test_a_deal_marked_won_counts_this_month(api, make):
 
 def test_follow_up_order_overdue_oldest_first_then_upcoming(api, make):
     deal = make.deal()
-    for description, days in [("Soon", 3), ("Very late", -9), ("Today", 0), ("Bit late", -1), ("Later", 8)]:
-        make.activity(deal_id=deal, description=description, follow_up_date=TODAY + timedelta(days=days))
+    for description, days in [
+        ("Soon", 3),
+        ("Very late", -9),
+        ("Today", 0),
+        ("Bit late", -1),
+        ("Later", 8),
+    ]:
+        make.activity(
+            deal_id=deal,
+            description=description,
+            follow_up_date=TODAY + timedelta(days=days),
+        )
 
     follow_ups = dashboard(api)["follow_ups"]
 
-    assert [item["description"] for item in follow_ups["items"]] == ["Very late", "Bit late", "Today", "Soon", "Later"]
-    assert [item["overdue"] for item in follow_ups["items"]] == [True, True, False, False, False]
+    assert [item["description"] for item in follow_ups["items"]] == [
+        "Very late",
+        "Bit late",
+        "Today",
+        "Soon",
+        "Later",
+    ]
+    assert [item["overdue"] for item in follow_ups["items"]] == [
+        True,
+        True,
+        False,
+        False,
+        False,
+    ]
     assert (follow_ups["overdue"], follow_ups["upcoming"]) == (2, 3)
 
 
@@ -176,24 +211,37 @@ def test_follow_ups_link_to_their_contact_or_deal(api, make):
 def test_recent_activity_is_the_ten_newest(api, make):
     deal = make.deal()
     for hours in range(14):
-        make.activity(deal_id=deal, description=f"{hours}h ago", occurred_at=NOW - timedelta(hours=hours))
+        make.activity(
+            deal_id=deal,
+            description=f"{hours}h ago",
+            occurred_at=NOW - timedelta(hours=hours),
+        )
 
     recent = dashboard(api)["recent"]
-    assert [entry["description"] for entry in recent] == [f"{hours}h ago" for hours in range(10)]
+    assert [entry["description"] for entry in recent] == [
+        f"{hours}h ago" for hours in range(10)
+    ]
 
 
 def test_recent_activity_includes_stage_changes(api, make):
     deal = make.deal()
-    make.activity(deal_id=deal, description="Earlier", occurred_at=NOW - timedelta(hours=1))
+    make.activity(
+        deal_id=deal, description="Earlier", occurred_at=NOW - timedelta(hours=1)
+    )
     api.post(f"/api/deals/{deal}/move", json={"stage": "qualified"})
 
     recent = dashboard(api)["recent"]
-    assert [entry["description"] for entry in recent] == ["Moved from New to Qualified", "Earlier"]
+    assert [entry["description"] for entry in recent] == [
+        "Moved from New to Qualified",
+        "Earlier",
+    ]
 
 
 def test_recent_activity_leaves_out_future_entries(api, make):
     deal = make.deal()
-    make.activity(deal_id=deal, description="Tomorrow", occurred_at=NOW + timedelta(days=1))
+    make.activity(
+        deal_id=deal, description="Tomorrow", occurred_at=NOW + timedelta(days=1)
+    )
     make.activity(deal_id=deal, description="Now", occurred_at=NOW)
 
     assert [entry["description"] for entry in dashboard(api)["recent"]] == ["Now"]
@@ -201,8 +249,17 @@ def test_recent_activity_leaves_out_future_entries(api, make):
 
 def test_a_new_follow_up_shows_at_once(api, make):
     deal = make.deal()
-    api.post("/api/activities", json={"description": "Call back", "deal_id": deal, "follow_up_date": "2026-11-02"})
-    assert [item["description"] for item in dashboard(api)["follow_ups"]["items"]] == ["Call back"]
+    api.post(
+        "/api/activities",
+        json={
+            "description": "Call back",
+            "deal_id": deal,
+            "follow_up_date": "2026-11-02",
+        },
+    )
+    assert [item["description"] for item in dashboard(api)["follow_ups"]["items"]] == [
+        "Call back"
+    ]
 
 
 def test_the_dashboard_uses_the_fixed_today(api):

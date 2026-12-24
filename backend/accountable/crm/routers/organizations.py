@@ -9,7 +9,9 @@ router = APIRouter(prefix="/organizations")
 
 
 def _get(conn, organization_id: int):
-    row = conn.execute(select(organizations).where(organizations.c.id == organization_id)).one_or_none()
+    row = conn.execute(
+        select(organizations).where(organizations.c.id == organization_id)
+    ).one_or_none()
     if row is None:
         raise HTTPException(404, "Organization not found")
     return row
@@ -23,7 +25,9 @@ def _detail(conn, organization_id: int) -> dict:
         .order_by(contacts.c.name)
     ).all()
     linked_deals = conn.execute(
-        select(deals.c.id, deals.c.name, deals.c.stage, deals.c.value, deals.c.close_date)
+        select(
+            deals.c.id, deals.c.name, deals.c.stage, deals.c.value, deals.c.close_date
+        )
         .where(deals.c.organization_id == organization_id)
         .order_by(deals.c.close_date.desc())
     ).all()
@@ -40,7 +44,9 @@ def list_organizations() -> list[schemas.OrganizationRow]:
         last = timeline.last_by_organization(conn)
         contact_counts = dict(
             conn.execute(
-                select(contacts.c.organization_id, func.count()).group_by(contacts.c.organization_id)
+                select(contacts.c.organization_id, func.count()).group_by(
+                    contacts.c.organization_id
+                )
             ).all()
         )
         open_deals = {
@@ -75,7 +81,9 @@ def list_organizations() -> list[schemas.OrganizationRow]:
 @router.post("", status_code=201)
 def add_organization(body: schemas.OrganizationCreate) -> schemas.OrganizationDetail:
     with db.writing() as conn:
-        new_id = conn.execute(insert(organizations).values(**body.model_dump())).inserted_primary_key[0]
+        new_id = conn.execute(
+            insert(organizations).values(**body.model_dump())
+        ).inserted_primary_key[0]
         return _detail(conn, new_id)
 
 
@@ -86,12 +94,18 @@ def get_organization(organization_id: schemas.PathId) -> schemas.OrganizationDet
 
 
 @router.patch("/{organization_id}")
-def edit_organization(organization_id: schemas.PathId, body: schemas.OrganizationUpdate) -> schemas.OrganizationDetail:
+def edit_organization(
+    organization_id: schemas.PathId, body: schemas.OrganizationUpdate
+) -> schemas.OrganizationDetail:
     fields = body.model_dump(exclude_unset=True)
     with db.writing() as conn:
         _get(conn, organization_id)
         if fields:
-            conn.execute(update(organizations).where(organizations.c.id == organization_id).values(**fields))
+            conn.execute(
+                update(organizations)
+                .where(organizations.c.id == organization_id)
+                .values(**fields)
+            )
         return _detail(conn, organization_id)
 
 
@@ -108,10 +122,14 @@ def organization_impact(organization_id: schemas.PathId) -> schemas.Organization
         _get(conn, organization_id)
         return {
             "contacts": conn.scalar(
-                select(func.count()).select_from(contacts).where(contacts.c.organization_id == organization_id)
+                select(func.count())
+                .select_from(contacts)
+                .where(contacts.c.organization_id == organization_id)
             ),
             "deals": conn.scalar(
-                select(func.count()).select_from(deals).where(deals.c.organization_id == organization_id)
+                select(func.count())
+                .select_from(deals)
+                .where(deals.c.organization_id == organization_id)
             ),
         }
 

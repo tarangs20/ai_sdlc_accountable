@@ -15,11 +15,18 @@ import { DeleteDeal } from "../forms/DeleteDialogs";
 import { useDeal } from "../queries";
 import { StageChip } from "../StageChip";
 import { Timeline } from "../Timeline";
-import { Detail, NONE, RecordColumns, RecordHeader, SidePanel } from "../RecordLayout";
+import {
+  Detail,
+  NONE,
+  RecordColumns,
+  RecordHeader,
+  SidePanel,
+} from "../RecordLayout";
 
 export function Deal() {
   const id = recordId(useParams().id);
-  if (id === null) return <MissingRecord word="deal" to="/deals" section="Deals" />;
+  if (id === null)
+    return <MissingRecord word="deal" to="/deals" section="Deals" />;
   return <DealRecord id={id} />;
 }
 
@@ -33,7 +40,10 @@ function DealRecord({ id }: { id: number }) {
   if (deal.error instanceof ApiError && deal.error.kind === "missing") {
     return <MissingRecord word="deal" to="/deals" section="Deals" />;
   }
-  if (!deal.data) return <LoadFailed onPage error={deal.error} onRetry={() => deal.refetch()} />;
+  if (!deal.data)
+    return (
+      <LoadFailed onPage error={deal.error} onRetry={() => deal.refetch()} />
+    );
   const record = deal.data;
   const late = isLate(record, today);
 
@@ -50,7 +60,12 @@ function DealRecord({ id }: { id: number }) {
         onEdit={() => setDialog("edit")}
         onDelete={() => setDialog("delete")}
       />
-      <LoadFailed onPage keeping error={deal.error} onRetry={() => deal.refetch()} />
+      <LoadFailed
+        onPage
+        keeping
+        error={deal.error}
+        onRetry={() => deal.refetch()}
+      />
       <RecordColumns
         side={
           <SidePanel title="Details">
@@ -63,15 +78,22 @@ function DealRecord({ id }: { id: number }) {
               </Detail>
               {isOpen(record.stage) && (
                 <Detail label="Expected revenue">
-                  <span className="num text-[13px]">{money(record.expected_revenue)}</span>
+                  <span className="num text-[13px]">
+                    {money(record.expected_revenue)}
+                  </span>
                 </Detail>
               )}
               <Detail label="Close date">
-                <span className="num text-[13px]">{formatDate(record.close_date)}</span>
+                <span className="num text-[13px]">
+                  {formatDate(record.close_date)}
+                </span>
               </Detail>
               <Detail label="Organization">
                 {record.organization_id ? (
-                  <Link to={`/organizations/${record.organization_id}`} className="link">
+                  <Link
+                    to={`/organizations/${record.organization_id}`}
+                    className="link"
+                  >
                     {record.organization_name}
                   </Link>
                 ) : (
@@ -80,7 +102,10 @@ function DealRecord({ id }: { id: number }) {
               </Detail>
               <Detail label="Main contact">
                 {record.main_contact_id ? (
-                  <Link to={`/contacts/${record.main_contact_id}`} className="link">
+                  <Link
+                    to={`/contacts/${record.main_contact_id}`}
+                    className="link"
+                  >
                     {record.main_contact_name}
                   </Link>
                 ) : (
@@ -91,11 +116,22 @@ function DealRecord({ id }: { id: number }) {
           </SidePanel>
         }
       >
-        <Timeline key={id} kind="deals" id={id} logTo={{ deal_id: id }} empty="Nothing logged yet." />
+        <Timeline
+          key={id}
+          kind="deals"
+          id={id}
+          logTo={{ deal_id: id }}
+          empty="Nothing logged yet."
+        />
       </RecordColumns>
       {dialog === "edit" && <DealForm record={record} onClose={close} />}
       {dialog === "delete" && (
-        <DeleteDeal id={id} name={record.name} onClose={close} onDeleted={() => navigate("/deals")} />
+        <DeleteDeal
+          id={id}
+          name={record.name}
+          onClose={close}
+          onDeleted={() => navigate("/deals")}
+        />
       )}
     </>
   );

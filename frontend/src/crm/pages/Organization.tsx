@@ -13,30 +13,71 @@ import { OrganizationForm } from "../forms/OrganizationForm";
 import { useOrganization } from "../queries";
 import { StageChip, StatusChip } from "../StageChip";
 import { Timeline } from "../Timeline";
-import { Detail, LinkedList, NONE, RecordColumns, RecordHeader, SidePanel } from "../RecordLayout";
+import {
+  Detail,
+  LinkedList,
+  NONE,
+  RecordColumns,
+  RecordHeader,
+  SidePanel,
+} from "../RecordLayout";
 
 export function Organization() {
   const id = recordId(useParams().id);
-  if (id === null) return <MissingRecord word="organization" to="/organizations" section="Organizations" />;
+  if (id === null)
+    return (
+      <MissingRecord
+        word="organization"
+        to="/organizations"
+        section="Organizations"
+      />
+    );
   return <OrganizationRecord id={id} />;
 }
 
 function OrganizationRecord({ id }: { id: number }) {
   const navigate = useNavigate();
   const organization = useOrganization(id);
-  const [dialog, setDialog] = useState<"edit" | "delete" | "contact" | "deal" | null>(null);
+  const [dialog, setDialog] = useState<
+    "edit" | "delete" | "contact" | "deal" | null
+  >(null);
   const close = () => setDialog(null);
 
-  if (organization.error instanceof ApiError && organization.error.kind === "missing") {
-    return <MissingRecord word="organization" to="/organizations" section="Organizations" />;
+  if (
+    organization.error instanceof ApiError &&
+    organization.error.kind === "missing"
+  ) {
+    return (
+      <MissingRecord
+        word="organization"
+        to="/organizations"
+        section="Organizations"
+      />
+    );
   }
-  if (!organization.data) return <LoadFailed onPage error={organization.error} onRetry={() => organization.refetch()} />;
+  if (!organization.data)
+    return (
+      <LoadFailed
+        onPage
+        error={organization.error}
+        onRetry={() => organization.refetch()}
+      />
+    );
   const record = organization.data;
 
   return (
     <>
-      <RecordHeader title={record.name} onEdit={() => setDialog("edit")} onDelete={() => setDialog("delete")} />
-      <LoadFailed onPage keeping error={organization.error} onRetry={() => organization.refetch()} />
+      <RecordHeader
+        title={record.name}
+        onEdit={() => setDialog("edit")}
+        onDelete={() => setDialog("delete")}
+      />
+      <LoadFailed
+        onPage
+        keeping
+        error={organization.error}
+        onRetry={() => organization.refetch()}
+      />
       <RecordColumns
         side={
           <>
@@ -44,7 +85,12 @@ function OrganizationRecord({ id }: { id: number }) {
               <dl>
                 <Detail label="Website">
                   {record.website ? (
-                    <a href={record.website} target="_blank" rel="noreferrer" className="link">
+                    <a
+                      href={record.website}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="link"
+                    >
                       {record.website.replace(/^https?:\/\//i, "")}
                     </a>
                   ) : (
@@ -53,12 +99,20 @@ function OrganizationRecord({ id }: { id: number }) {
                 </Detail>
                 <Detail label="Industry">{record.industry ?? NONE}</Detail>
               </dl>
-              {record.notes && <p className="mt-2 whitespace-pre-wrap text-muted">{record.notes}</p>}
+              {record.notes && (
+                <p className="mt-2 whitespace-pre-wrap text-muted">
+                  {record.notes}
+                </p>
+              )}
             </SidePanel>
             <SidePanel
               title="Contacts"
               action={
-                <button type="button" className="btn btn-secondary" onClick={() => setDialog("contact")}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setDialog("contact")}
+                >
                   Add contact
                 </button>
               }
@@ -77,7 +131,11 @@ function OrganizationRecord({ id }: { id: number }) {
             <SidePanel
               title="Deals"
               action={
-                <button type="button" className="btn btn-secondary" onClick={() => setDialog("deal")}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setDialog("deal")}
+                >
                   Add deal
                 </button>
               }
@@ -88,7 +146,9 @@ function OrganizationRecord({ id }: { id: number }) {
                   key: deal.id,
                   to: `/deals/${deal.id}`,
                   name: deal.name,
-                  hint: <span className="num text-[12px]">{money(deal.value)}</span>,
+                  hint: (
+                    <span className="num text-[12px]">{money(deal.value)}</span>
+                  ),
                   end: <StageChip stage={deal.stage} />,
                 }))}
               />
@@ -96,14 +156,30 @@ function OrganizationRecord({ id }: { id: number }) {
           </>
         }
       >
-        <Timeline key={id} kind="organizations" id={id} empty="Nothing has happened here yet." />
+        <Timeline
+          key={id}
+          kind="organizations"
+          id={id}
+          empty="Nothing has happened here yet."
+        />
       </RecordColumns>
-      {dialog === "edit" && <OrganizationForm record={record} onClose={close} />}
-      {dialog === "delete" && (
-        <DeleteOrganization id={id} name={record.name} onClose={close} onDeleted={() => navigate("/organizations")} />
+      {dialog === "edit" && (
+        <OrganizationForm record={record} onClose={close} />
       )}
-      {dialog === "contact" && <ContactForm defaultOrganizationId={id} onClose={close} />}
-      {dialog === "deal" && <DealForm defaultOrganizationId={id} onClose={close} />}
+      {dialog === "delete" && (
+        <DeleteOrganization
+          id={id}
+          name={record.name}
+          onClose={close}
+          onDeleted={() => navigate("/organizations")}
+        />
+      )}
+      {dialog === "contact" && (
+        <ContactForm defaultOrganizationId={id} onClose={close} />
+      )}
+      {dialog === "deal" && (
+        <DealForm defaultOrganizationId={id} onClose={close} />
+      )}
     </>
   );
 }

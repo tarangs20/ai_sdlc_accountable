@@ -33,7 +33,17 @@ type Props = {
 const LIST_PADDING = 8;
 const CARD_GAP = 8;
 
-export const Column = memo(function Column({ stage, deals, today, draggingId, landedId, place, step, onAdd, listRef }: Props) {
+export const Column = memo(function Column({
+  stage,
+  deals,
+  today,
+  draggingId,
+  landedId,
+  place,
+  step,
+  onAdd,
+  listRef,
+}: Props) {
   const { setNodeRef } = useDroppable({ id: stage });
   const totals = figures(deals);
 
@@ -52,19 +62,34 @@ export const Column = memo(function Column({ stage, deals, today, draggingId, la
   }, [deals, today, draggingId, landedId, place, step]);
 
   return (
-    <section aria-label={STAGE_NAMES[stage]} data-testid={`column-${stage}`} className="flex min-h-0 min-w-0 flex-col">
-      <div className={`flex h-[142px] flex-none flex-col rounded-panel px-3.5 pt-3.5 pb-3 ${HEADS[stage]}`}>
+    <section
+      aria-label={STAGE_NAMES[stage]}
+      data-testid={`column-${stage}`}
+      className="flex min-h-0 min-w-0 flex-col"
+    >
+      <div
+        className={`flex h-[142px] flex-none flex-col rounded-panel px-3.5 pt-3.5 pb-3 ${HEADS[stage]}`}
+      >
         <div className="flex items-baseline justify-between text-[16px] leading-[22px] font-semibold">
           <span>{STAGE_NAMES[stage]}</span>
-          <span className="num text-[15px] font-medium" data-testid="column-count">
+          <span
+            className="num text-[15px] font-medium"
+            data-testid="column-count"
+          >
             {totals.count}
           </span>
         </div>
-        <div className="num mt-2 text-[24px] leading-[30px] font-medium tracking-[-0.02em]" data-testid="column-value">
+        <div
+          className="num mt-2 text-[24px] leading-[30px] font-medium tracking-[-0.02em]"
+          data-testid="column-value"
+        >
           {money(totals.value)}
         </div>
         {isOpen(stage) && (
-          <div className="num text-[13px] leading-[18px] font-medium" data-testid="column-expected">
+          <div
+            className="num text-[13px] leading-[18px] font-medium"
+            data-testid="column-expected"
+          >
             Expected {money(totals.expected)}
           </div>
         )}
@@ -84,11 +109,17 @@ export const Column = memo(function Column({ stage, deals, today, draggingId, la
         data-testid={`cards-${stage}`}
         className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]"
       >
-        <div ref={setNodeRef} className="relative flex min-h-full flex-col gap-2 py-2">
+        <div
+          ref={setNodeRef}
+          className="relative flex min-h-full flex-col gap-2 py-2"
+        >
           {place !== null && step > 0 && (
             <div
               data-testid="drop-gap"
-              style={{ height: step - CARD_GAP, transform: `translateY(${LIST_PADDING + place * step}px)` }}
+              style={{
+                height: step - CARD_GAP,
+                transform: `translateY(${LIST_PADDING + place * step}px)`,
+              }}
               className="pointer-events-none absolute inset-x-0 top-0 rounded-card bg-sea-mist/50 transition-transform duration-150"
             />
           )}

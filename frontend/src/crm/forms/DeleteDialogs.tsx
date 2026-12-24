@@ -14,9 +14,18 @@ import {
 
 const FINAL = "This can't be undone.";
 
-type Props = { id: number; name: string; onClose: () => void; onDeleted?: () => void };
+type Props = {
+  id: number;
+  name: string;
+  onClose: () => void;
+  onDeleted?: () => void;
+};
 
-function useRemove(kind: "organizations" | "contacts" | "deals", word: string, { id, onClose, onDeleted }: Props) {
+function useRemove(
+  kind: "organizations" | "contacts" | "deals",
+  word: string,
+  { id, onClose, onDeleted }: Props,
+) {
   const remove = useDeleteRecord(kind, id);
   return {
     pending: remove.isPending,
@@ -27,7 +36,9 @@ function useRemove(kind: "organizations" | "contacts" | "deals", word: string, {
         onClose();
         onDeleted?.();
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Something went wrong.");
+        toast.error(
+          error instanceof Error ? error.message : "Something went wrong.",
+        );
       }
     },
   };
@@ -35,7 +46,11 @@ function useRemove(kind: "organizations" | "contacts" | "deals", word: string, {
 
 export function DeleteOrganization(props: Props) {
   const impact = useDeleteImpact<OrganizationImpact>("organizations", props.id);
-  const { pending, confirm } = useRemove("organizations", "Organization", props);
+  const { pending, confirm } = useRemove(
+    "organizations",
+    "Organization",
+    props,
+  );
   const message =
     impact.data &&
     `Its ${plural(impact.data.contacts, "contact")} and ${plural(impact.data.deals, "deal")} will stay, with no organization. ${FINAL}`;
@@ -74,7 +89,9 @@ export function DeleteContact(props: Props) {
 export function DeleteDeal(props: Props) {
   const impact = useDeleteImpact<DealImpact>("deals", props.id);
   const { pending, confirm } = useRemove("deals", "Deal", props);
-  const won = impact.data?.won ? ` Its revenue of ${money(impact.data.value)} will leave the dashboard.` : "";
+  const won = impact.data?.won
+    ? ` Its revenue of ${money(impact.data.value)} will leave the dashboard.`
+    : "";
   const message =
     impact.data &&
     `Its ${plural(impact.data.activities, "activity")} and ${plural(impact.data.stage_changes, "stage-change entry")} will be deleted.${won} ${FINAL}`;
@@ -91,7 +108,15 @@ export function DeleteDeal(props: Props) {
   );
 }
 
-export function DeleteActivity({ id, description, onClose }: { id: number; description: string; onClose: () => void }) {
+export function DeleteActivity({
+  id,
+  description,
+  onClose,
+}: {
+  id: number;
+  description: string;
+  onClose: () => void;
+}) {
   const remove = useDeleteActivity();
   return (
     <ConfirmDelete
@@ -105,7 +130,9 @@ export function DeleteActivity({ id, description, onClose }: { id: number; descr
           toast.success("Activity deleted.");
           onClose();
         } catch (error) {
-          toast.error(error instanceof Error ? error.message : "Something went wrong.");
+          toast.error(
+            error instanceof Error ? error.message : "Something went wrong.",
+          );
         }
       }}
       onClose={onClose}

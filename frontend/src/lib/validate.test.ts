@@ -4,11 +4,20 @@ import cases from "../../../shared/website-cases.json";
 import { isEmail, isWebsite, recordId } from "./validate";
 
 describe("isEmail", () => {
-  it.each(["sam@example.com", "sam.carter+crm@mail.example.co"])("accepts %s", (value) => {
-    expect(isEmail(value)).toBe(true);
-  });
+  it.each(["sam@example.com", "sam.carter+crm@mail.example.co"])(
+    "accepts %s",
+    (value) => {
+      expect(isEmail(value)).toBe(true);
+    },
+  );
 
-  it.each(["sam", "sam@", "@example.com", "sam@example", "sam smith@example.com"])("refuses %s", (value) => {
+  it.each([
+    "sam",
+    "sam@",
+    "@example.com",
+    "sam@example",
+    "sam smith@example.com",
+  ])("refuses %s", (value) => {
     expect(isEmail(value)).toBe(false);
   });
 });
@@ -25,14 +34,30 @@ describe("isWebsite", () => {
 });
 
 describe("recordId", () => {
-  it.each([["1", 1], ["42", 42], ["9007199254740991", 9007199254740991]])("reads %s", (text, id) => {
+  it.each([
+    ["1", 1],
+    ["42", 42],
+    ["9007199254740991", 9007199254740991],
+  ])("reads %s", (text, id) => {
     expect(recordId(text)).toBe(id);
   });
 
-  it.each([undefined, "", "abc", "0", "-1", "1.5", "1e3", "0x10", " 1", "1 ", "01", "99999999999999999999", "Infinity", "NaN"])(
-    "refuses %j",
-    (text) => {
-      expect(recordId(text)).toBeNull();
-    },
-  );
+  it.each([
+    undefined,
+    "",
+    "abc",
+    "0",
+    "-1",
+    "1.5",
+    "1e3",
+    "0x10",
+    " 1",
+    "1 ",
+    "01",
+    "99999999999999999999",
+    "Infinity",
+    "NaN",
+  ])("refuses %j", (text) => {
+    expect(recordId(text)).toBeNull();
+  });
 });

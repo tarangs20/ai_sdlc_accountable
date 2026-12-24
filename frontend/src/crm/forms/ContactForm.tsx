@@ -9,7 +9,13 @@ import { FormDialog } from "../../components/FormDialog";
 import { RecordPicker } from "../../components/RecordPicker";
 import { EMAIL_MESSAGE, isEmail } from "../../lib/validate";
 import { capitalize } from "../../lib/words";
-import { useOrganizations, useSaveContact, type Contact, type ContactDetail, type Status } from "../queries";
+import {
+  useOrganizations,
+  useSaveContact,
+  type Contact,
+  type ContactDetail,
+  type Status,
+} from "../queries";
 import { link } from "./links";
 import { OrganizationForm } from "./OrganizationForm";
 import { showSaveError } from "./server-errors";
@@ -20,7 +26,10 @@ const STATUSES: Status[] = ["lead", "qualified", "customer"];
 function contactSchema(record?: Contact) {
   return z.object({
     name: z.string().trim().min(1, "Enter a name"),
-    organization_id: link(record !== undefined && record.organization_id === null, "Choose an organization"),
+    organization_id: link(
+      record !== undefined && record.organization_id === null,
+      "Choose an organization",
+    ),
     email: z
       .string()
       .trim()
@@ -41,11 +50,19 @@ type Props = {
   onSaved?: (saved: ContactDetail) => void;
 };
 
-export function ContactForm({ record, defaultName, defaultOrganizationId, onClose, onSaved }: Props) {
+export function ContactForm({
+  record,
+  defaultName,
+  defaultOrganizationId,
+  onClose,
+  onSaved,
+}: Props) {
   const organizations = useOrganizations();
   useCloseIfUnreadable([organizations], onClose);
   const save = useSaveContact(record?.id);
-  const [addingOrganization, setAddingOrganization] = useState<string | null>(null);
+  const [addingOrganization, setAddingOrganization] = useState<string | null>(
+    null,
+  );
 
   const {
     register,
@@ -60,7 +77,9 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
     resolver: zodResolver(contactSchema(record)),
     defaultValues: {
       name: record?.name ?? defaultName ?? "",
-      organization_id: record ? record.organization_id : (defaultOrganizationId ?? null),
+      organization_id: record
+        ? record.organization_id
+        : (defaultOrganizationId ?? null),
       email: record?.email ?? "",
       phone: record?.phone ?? "",
       job_title: record?.job_title ?? "",
@@ -68,7 +87,8 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
     },
   });
 
-  const organizationBlankAllowed = record !== undefined && record.organization_id === null;
+  const organizationBlankAllowed =
+    record !== undefined && record.organization_id === null;
   const organizationOptions = organizations.data;
 
   // Until the list arrives, its picker would look like an empty list.
@@ -101,9 +121,18 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
       onSubmit={handleSubmit(submit)}
     >
       <Field label="Name" htmlFor="contact-name" error={errors.name?.message}>
-        <input id="contact-name" className="input" aria-invalid={!!errors.name} {...register("name")} />
+        <input
+          id="contact-name"
+          className="input"
+          aria-invalid={!!errors.name}
+          {...register("name")}
+        />
       </Field>
-      <Field label="Organization" htmlFor="contact-organization" error={errors.organization_id?.message}>
+      <Field
+        label="Organization"
+        htmlFor="contact-organization"
+        error={errors.organization_id?.message}
+      >
         <Controller
           control={control}
           name="organization_id"
@@ -114,7 +143,9 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
               noun="organization"
               value={field.value}
               options={organizationOptions}
-              placeholder={organizationBlankAllowed ? "None" : "Choose an organization"}
+              placeholder={
+                organizationBlankAllowed ? "None" : "Choose an organization"
+              }
               invalid={!!errors.organization_id}
               onChange={(id) => {
                 field.onChange(id);
@@ -126,16 +157,41 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
         />
       </Field>
       <div className="grid grid-cols-2 gap-3.5">
-        <Field label="Email" htmlFor="contact-email" error={errors.email?.message}>
-          <input id="contact-email" className="input" aria-invalid={!!errors.email} {...register("email")} />
+        <Field
+          label="Email"
+          htmlFor="contact-email"
+          error={errors.email?.message}
+        >
+          <input
+            id="contact-email"
+            className="input"
+            aria-invalid={!!errors.email}
+            {...register("email")}
+          />
         </Field>
-        <Field label="Phone" htmlFor="contact-phone" error={errors.phone?.message}>
+        <Field
+          label="Phone"
+          htmlFor="contact-phone"
+          error={errors.phone?.message}
+        >
           <input id="contact-phone" className="input" {...register("phone")} />
         </Field>
-        <Field label="Job title" htmlFor="contact-job-title" error={errors.job_title?.message}>
-          <input id="contact-job-title" className="input" {...register("job_title")} />
+        <Field
+          label="Job title"
+          htmlFor="contact-job-title"
+          error={errors.job_title?.message}
+        >
+          <input
+            id="contact-job-title"
+            className="input"
+            {...register("job_title")}
+          />
         </Field>
-        <Field label="Status" htmlFor="contact-status" error={errors.status?.message}>
+        <Field
+          label="Status"
+          htmlFor="contact-status"
+          error={errors.status?.message}
+        >
           <select id="contact-status" className="input" {...register("status")}>
             {STATUSES.map((status) => (
               <option key={status} value={status}>

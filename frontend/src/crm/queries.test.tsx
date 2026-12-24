@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider, type InfiniteData } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  type InfiniteData,
+} from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
@@ -6,7 +10,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { queryDefaults } from "../App";
 import { META, mockApi, type Call } from "../test-utils";
-import { useDashboard, useMoveDeal, useTickFollowUp, type Dashboard, type Deal, type Stage, type Timeline } from "./queries";
+import {
+  useDashboard,
+  useMoveDeal,
+  useTickFollowUp,
+  type Dashboard,
+  type Deal,
+  type Stage,
+  type Timeline,
+} from "./queries";
 
 function deal(id: number, stage: Stage = "new"): Deal {
   return {
@@ -26,21 +38,33 @@ function deal(id: number, stage: Stage = "new"): Deal {
 }
 
 function moved(id: number, stage: Stage) {
-  return { deal: deal(id, stage), changes: { close_date: "2026-11-01", new_customer: null } };
+  return {
+    deal: deal(id, stage),
+    changes: { close_date: "2026-11-01", new_customer: null },
+  };
 }
 
-const FAILED = () => ({ status: 500, body: { detail: "Something went wrong." } });
+const FAILED = () => ({
+  status: 500,
+  body: { detail: "Something went wrong." },
+});
 
 function setup() {
   const client = new QueryClient({ defaultOptions: queryDefaults });
   client.setQueryData(["meta"], META);
   client.setQueryData(["deals"], [deal(1), deal(2)]);
-  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
   return { client, wrapper };
 }
 
 function stages(client: QueryClient) {
-  return Object.fromEntries(client.getQueryData<Deal[]>(["deals"])!.map((item) => [item.id, item.stage]));
+  return Object.fromEntries(
+    client
+      .getQueryData<Deal[]>(["deals"])!
+      .map((item) => [item.id, item.stage]),
+  );
 }
 
 const toWon = { dealId: 1, stage: "won" as Stage, beforeDealId: null };
@@ -49,7 +73,11 @@ const toLost = { dealId: 2, stage: "lost" as Stage, beforeDealId: null };
 describe("moves that overlap", () => {
   it("each shows its own message", async () => {
     const success = vi.spyOn(toast, "success");
-    mockApi({ "GET /meta": META, "POST /deals/1/move": moved(1, "won"), "POST /deals/2/move": moved(2, "lost") });
+    mockApi({
+      "GET /meta": META,
+      "POST /deals/1/move": moved(1, "won"),
+      "POST /deals/2/move": moved(2, "lost"),
+    });
     const { wrapper } = setup();
     const { result } = renderHook(() => useMoveDeal(), { wrapper });
 
@@ -68,7 +96,11 @@ describe("moves that overlap", () => {
   it("say so when the first fails, and the second still goes through", async () => {
     const success = vi.spyOn(toast, "success");
     const failure = vi.spyOn(toast, "error");
-    const calls = mockApi({ "GET /meta": META, "POST /deals/1/move": FAILED, "POST /deals/2/move": moved(2, "lost") });
+    const calls = mockApi({
+      "GET /meta": META,
+      "POST /deals/1/move": FAILED,
+      "POST /deals/2/move": moved(2, "lost"),
+    });
     const { wrapper } = setup();
     const { result } = renderHook(() => useMoveDeal(), { wrapper });
 
@@ -78,14 +110,20 @@ describe("moves that overlap", () => {
     });
 
     await waitFor(() => expect(failure).toHaveBeenCalledOnce());
-    expect(failure).toHaveBeenCalledWith("Couldn't move that deal, so it's back where it was.");
+    expect(failure).toHaveBeenCalledWith(
+      "Couldn't move that deal, so it's back where it was.",
+    );
     await waitFor(() => expect(success).toHaveBeenCalledOnce());
     expect(calls.filter((call) => call.method === "POST")).toHaveLength(2);
   });
 
   it("say so when the second fails too", async () => {
     const failure = vi.spyOn(toast, "error");
-    mockApi({ "GET /meta": META, "POST /deals/1/move": FAILED, "POST /deals/2/move": FAILED });
+    mockApi({
+      "GET /meta": META,
+      "POST /deals/1/move": FAILED,
+      "POST /deals/2/move": FAILED,
+    });
     const { wrapper } = setup();
     const { result } = renderHook(() => useMoveDeal(), { wrapper });
 
@@ -99,7 +137,11 @@ describe("moves that overlap", () => {
 
   it("all go back when they all fail, even if nothing can be read again", async () => {
     const failure = vi.spyOn(toast, "error");
-    mockApi({ "GET /meta": META, "POST /deals/1/move": FAILED, "POST /deals/2/move": FAILED });
+    mockApi({
+      "GET /meta": META,
+      "POST /deals/1/move": FAILED,
+      "POST /deals/2/move": FAILED,
+    });
     const { client, wrapper } = setup();
     const { result } = renderHook(() => useMoveDeal(), { wrapper });
 
@@ -129,7 +171,11 @@ describe("moves that overlap", () => {
 
   it("leave a card that's still saving where it was dropped when an earlier move fails", async () => {
     const shown: Record<number, Stage>[] = [];
-    mockApi({ "GET /meta": META, "POST /deals/1/move": FAILED, "POST /deals/2/move": moved(2, "lost") });
+    mockApi({
+      "GET /meta": META,
+      "POST /deals/1/move": FAILED,
+      "POST /deals/2/move": moved(2, "lost"),
+    });
     const { client, wrapper } = setup();
     vi.spyOn(toast, "error").mockImplementation(() => {
       shown.push(stages(client));
@@ -174,7 +220,11 @@ describe("moves that overlap", () => {
   });
 
   it("go out one at a time, in order", async () => {
-    const calls = mockApi({ "GET /meta": META, "POST /deals/1/move": moved(1, "won"), "POST /deals/2/move": moved(2, "lost") });
+    const calls = mockApi({
+      "GET /meta": META,
+      "POST /deals/1/move": moved(1, "won"),
+      "POST /deals/2/move": moved(2, "lost"),
+    });
     const { wrapper } = setup();
     const { result } = renderHook(() => useMoveDeal(), { wrapper });
 
@@ -183,11 +233,12 @@ describe("moves that overlap", () => {
       result.current.mutate(toLost);
     });
 
-    await waitFor(() => expect(calls.filter((call) => call.method === "POST")).toHaveLength(2));
-    expect(calls.filter((call) => call.method === "POST").map((call) => call.path)).toEqual([
-      "/deals/1/move",
-      "/deals/2/move",
-    ]);
+    await waitFor(() =>
+      expect(calls.filter((call) => call.method === "POST")).toHaveLength(2),
+    );
+    expect(
+      calls.filter((call) => call.method === "POST").map((call) => call.path),
+    ).toEqual(["/deals/1/move", "/deals/2/move"]);
   });
 });
 
@@ -214,7 +265,10 @@ describe("a move still finishing after the board has gone", () => {
     unmount();
 
     await waitFor(() => expect(failure).toHaveBeenCalledOnce());
-    expect(client.getQueryData<Deal[]>(["deals"])?.find((item) => item.id === 1)?.stage).toBe("new");
+    expect(
+      client.getQueryData<Deal[]>(["deals"])?.find((item) => item.id === 1)
+        ?.stage,
+    ).toBe("new");
   });
 });
 
@@ -240,13 +294,23 @@ describe("ticks", () => {
   }
 
   function followUp(id: number) {
-    return { id, description: `Activity ${id}`, follow_up_date: "2999-01-02", overdue: false, about: { kind: "deal" as const, id: 7, name: "x" } };
+    return {
+      id,
+      description: `Activity ${id}`,
+      follow_up_date: "2999-01-02",
+      overdue: false,
+      about: { kind: "deal" as const, id: 7, name: "x" },
+    };
   }
 
   function board(): Dashboard {
     return {
       overdue_follow_ups: 0,
-      follow_ups: { overdue: 0, upcoming: 2, items: [followUp(1), followUp(2)] },
+      follow_ups: {
+        overdue: 0,
+        upcoming: 2,
+        items: [followUp(1), followUp(2)],
+      },
     } as Dashboard;
   }
 
@@ -259,10 +323,18 @@ describe("ticks", () => {
     act(() => result.current.mutate({ id: 2, done: true }));
 
     await waitFor(() => {
-      const data = client.getQueryData<InfiniteData<Timeline>>(["deals", 7, "timeline"]);
+      const data = client.getQueryData<InfiniteData<Timeline>>([
+        "deals",
+        7,
+        "timeline",
+      ]);
       expect(data?.pages[1].entries[0].follow_up_done).toBe(true);
     });
-    const data = client.getQueryData<InfiniteData<Timeline>>(["deals", 7, "timeline"]);
+    const data = client.getQueryData<InfiniteData<Timeline>>([
+      "deals",
+      7,
+      "timeline",
+    ]);
     expect(data?.pages[0].entries[0].follow_up_done).toBe(false);
   });
 
@@ -277,8 +349,13 @@ describe("ticks", () => {
     act(() => result.current.mutate({ id: 1, done: true }));
 
     await waitFor(() => expect(failure).toHaveBeenCalledOnce());
-    expect(client.getQueryData<InfiniteData<Timeline>>(["deals", 7, "timeline"])?.pages[0].entries[0].follow_up_done).toBe(false);
-    expect(client.getQueryData<Dashboard>(["dashboard"])?.follow_ups.items).toHaveLength(2);
+    expect(
+      client.getQueryData<InfiniteData<Timeline>>(["deals", 7, "timeline"])
+        ?.pages[0].entries[0].follow_up_done,
+    ).toBe(false);
+    expect(
+      client.getQueryData<Dashboard>(["dashboard"])?.follow_ups.items,
+    ).toHaveLength(2);
   });
 
   it("each say so when two overlap and both fail", async () => {
@@ -312,12 +389,23 @@ describe("ticks", () => {
     const dashboard = client.getQueryData<Dashboard>(["dashboard"]);
     expect(dashboard?.follow_ups.items.map((item) => item.id)).toEqual([1, 2]);
     expect(dashboard?.follow_ups.upcoming).toBe(2);
-    const timeline = client.getQueryData<InfiniteData<Timeline>>(["deals", 7, "timeline"]);
-    expect(timeline?.pages.flatMap((page) => page.entries).map((entry) => entry.follow_up_done)).toEqual([false, false]);
+    const timeline = client.getQueryData<InfiniteData<Timeline>>([
+      "deals",
+      7,
+      "timeline",
+    ]);
+    expect(
+      timeline?.pages
+        .flatMap((page) => page.entries)
+        .map((entry) => entry.follow_up_done),
+    ).toEqual([false, false]);
   });
 
   it("read everything again once, after the last of them", async () => {
-    mockApi({ "PATCH /activities/1": { id: 1 }, "PATCH /activities/2": { id: 2 } });
+    mockApi({
+      "PATCH /activities/1": { id: 1 },
+      "PATCH /activities/2": { id: 2 },
+    });
     const { client, wrapper } = setup();
     const refresh = vi.spyOn(client, "invalidateQueries");
     const { result } = renderHook(() => useTickFollowUp(), { wrapper });
@@ -334,12 +422,16 @@ describe("ticks", () => {
   it("finish after the page has gone", async () => {
     const calls = mockApi({ "PATCH /activities/1": { id: 1 } });
     const { wrapper } = setup();
-    const { result, unmount } = renderHook(() => useTickFollowUp(), { wrapper });
+    const { result, unmount } = renderHook(() => useTickFollowUp(), {
+      wrapper,
+    });
 
     act(() => result.current.mutate({ id: 1, done: true }));
     unmount();
 
-    await waitFor(() => expect(calls.some((call) => call.method === "PATCH")).toBe(true));
+    await waitFor(() =>
+      expect(calls.some((call) => call.method === "PATCH")).toBe(true),
+    );
   });
 });
 
@@ -365,7 +457,9 @@ describe("the dashboard at the end of a day", () => {
   it("reads its figures again, because they were worked out for the old day", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: BEFORE_MIDNIGHT });
     let serverDay = "2026-10-31";
-    const calls = mockApi({ "GET /dashboard": () => ({ body: { today: serverDay } }) });
+    const calls = mockApi({
+      "GET /dashboard": () => ({ body: { today: serverDay } }),
+    });
     const { wrapper } = setup();
     const { result } = renderHook(() => useDashboard(), { wrapper });
     await waitFor(() => expect(result.current.data?.today).toBe("2026-10-31"));

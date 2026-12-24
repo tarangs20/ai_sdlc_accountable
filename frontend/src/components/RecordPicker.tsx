@@ -21,13 +21,25 @@ type Props = {
 
 const VISIBLE = 50;
 
-export function RecordPicker({ id, label, noun, value, options, placeholder, invalid, onChange, onAdd }: Props) {
+export function RecordPicker({
+  id,
+  label,
+  noun,
+  value,
+  options,
+  placeholder,
+  invalid,
+  onChange,
+  onAdd,
+}: Props) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
   const matches = useMemo(() => {
     const wanted = search.trim().toLowerCase();
-    const found = wanted ? options.filter((option) => option.name.toLowerCase().includes(wanted)) : options;
+    const found = wanted
+      ? options.filter((option) => option.name.toLowerCase().includes(wanted))
+      : options;
     return found.slice(0, VISIBLE);
   }, [options, search]);
 
@@ -60,7 +72,11 @@ export function RecordPicker({ id, label, noun, value, options, placeholder, inv
           <span className={`truncate ${selected ? "" : "text-muted"}`}>
             {selected?.name ?? placeholder ?? "Choose"}
           </span>
-          <ChevronsUpDown size={15} aria-hidden="true" className="flex-none text-muted" />
+          <ChevronsUpDown
+            size={15}
+            aria-hidden="true"
+            className="flex-none text-muted"
+          />
         </button>
       </Popover.Trigger>
       {/* Kept inside the dialog: portaled out of it, the list can't be scrolled with a wheel. */}
@@ -86,14 +102,22 @@ export function RecordPicker({ id, label, noun, value, options, placeholder, inv
               >
                 <span className="min-w-0 truncate">
                   {option.name}
-                  {option.hint && <span className="ml-2 text-[13px] text-muted">{option.hint}</span>}
+                  {option.hint && (
+                    <span className="ml-2 text-[13px] text-muted">
+                      {option.hint}
+                    </span>
+                  )}
                 </span>
-                {option.id === value && <Check size={15} aria-hidden="true" className="flex-none" />}
+                {option.id === value && (
+                  <Check size={15} aria-hidden="true" className="flex-none" />
+                )}
               </Command.Item>
             ))}
             {matches.length === 0 && (
               <>
-                <p className="px-2.5 py-1.5 text-[13px] text-muted">No {noun}s match.</p>
+                <p className="px-2.5 py-1.5 text-[13px] text-muted">
+                  No {noun}s match.
+                </p>
                 {onAdd && (
                   <Command.Item
                     value="add"

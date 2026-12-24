@@ -4,16 +4,37 @@ import { toast } from "sonner";
 import { describe, expect, it, vi } from "vitest";
 
 import { META, mockApi, renderApp, user } from "../../test-utils";
-import type { ContactDetail, Deal, OrganizationDetail, TimelineEntry } from "../queries";
+import type {
+  ContactDetail,
+  Deal,
+  OrganizationDetail,
+  TimelineEntry,
+} from "../queries";
 import { EditActivity, LogActivity } from "./ActivityForm";
 import { ContactForm } from "./ContactForm";
 import { DealForm } from "./DealForm";
-import { DeleteActivity, DeleteContact, DeleteDeal, DeleteOrganization } from "./DeleteDialogs";
+import {
+  DeleteActivity,
+  DeleteContact,
+  DeleteDeal,
+  DeleteOrganization,
+} from "./DeleteDialogs";
 import { OrganizationForm } from "./OrganizationForm";
 
 const ORGANIZATIONS = [{ id: 1, name: "Harbor & Pine" }];
-const CONTACTS = [{ id: 11, name: "Sam Carter", organization_id: 1, organization_name: "Harbor & Pine" }];
-const READS = { "GET /meta": META, "GET /organizations": ORGANIZATIONS, "GET /contacts": CONTACTS };
+const CONTACTS = [
+  {
+    id: 11,
+    name: "Sam Carter",
+    organization_id: 1,
+    organization_name: "Harbor & Pine",
+  },
+];
+const READS = {
+  "GET /meta": META,
+  "GET /organizations": ORGANIZATIONS,
+  "GET /contacts": CONTACTS,
+};
 
 const ORGANIZATION: OrganizationDetail = {
   id: 1,
@@ -60,12 +81,21 @@ const ENTRY: TimelineEntry = {
   about: { kind: "deal", id: 5, name: "Annual support" },
 };
 
-type Case = { name: string; form: (onClose: () => void) => ReactElement; field: string; save: string; route: string; reply: unknown };
+type Case = {
+  name: string;
+  form: (onClose: () => void) => ReactElement;
+  field: string;
+  save: string;
+  route: string;
+  reply: unknown;
+};
 
 const FORMS: Case[] = [
   {
     name: "organization",
-    form: (onClose) => <OrganizationForm record={ORGANIZATION} onClose={onClose} />,
+    form: (onClose) => (
+      <OrganizationForm record={ORGANIZATION} onClose={onClose} />
+    ),
     field: "Name",
     save: "Save organization",
     route: "PATCH /organizations/1",
@@ -123,56 +153,74 @@ async function retype(label: string, text: string) {
   await user().type(box(label), text);
 }
 
-describe.each(FORMS)("the $name form", ({ form, field, save, route, reply }) => {
-  async function open(routes: Record<string, unknown>) {
-    const calls = mockApi({ ...READS, ...routes });
-    const onClose = vi.fn();
-    const view = renderApp(form(onClose));
-    await screen.findByLabelText(field);
-    return { calls, onClose, ...view };
-  }
+describe.each(FORMS)(
+  "the $name form",
+  ({ form, field, save, route, reply }) => {
+    async function open(routes: Record<string, unknown>) {
+      const calls = mockApi({ ...READS, ...routes });
+      const onClose = vi.fn();
+      const view = renderApp(form(onClose));
+      await screen.findByLabelText(field);
+      return { calls, onClose, ...view };
+    }
 
-  it("stays open with what was typed if the save fails, and says so", async () => {
-    const failure = vi.spyOn(toast, "error");
-    const { onClose } = await open({ [route]: () => ({ status: 500, body: { detail: "Something went wrong." } }) });
-    await retype(field, "Better words");
-    await user().click(screen.getByRole("button", { name: save }));
+    it("stays open with what was typed if the save fails, and says so", async () => {
+      const failure = vi.spyOn(toast, "error");
+      const { onClose } = await open({
+        [route]: () => ({
+          status: 500,
+          body: { detail: "Something went wrong." },
+        }),
+      });
+      await retype(field, "Better words");
+      await user().click(screen.getByRole("button", { name: save }));
 
-    await waitFor(() => expect(failure).toHaveBeenCalledWith("Something went wrong."));
-    expect(onClose).not.toHaveBeenCalled();
-    expect(box(field).value).toBe("Better words");
-    expect((screen.getByRole("button", { name: save }) as HTMLButtonElement).disabled).toBe(false);
-  });
-
-  it("can be saved again after a failure", async () => {
-    let broken = true;
-    const { onClose } = await open({
-      [route]: () => (broken ? { status: 500, body: { detail: "Something went wrong." } } : { body: reply }),
+      await waitFor(() =>
+        expect(failure).toHaveBeenCalledWith("Something went wrong."),
+      );
+      expect(onClose).not.toHaveBeenCalled();
+      expect(box(field).value).toBe("Better words");
+      expect(
+        (screen.getByRole("button", { name: save }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(false);
     });
-    await user().click(screen.getByRole("button", { name: save }));
-    await waitFor(() => expect(toast.getHistory().length).toBeGreaterThan(0));
-    broken = false;
-    await user().click(screen.getByRole("button", { name: save }));
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
-  });
 
-  it("saves once, however quickly Save is pressed", async () => {
-    const { calls, onClose } = await open({ [route]: reply });
-    const release = holdSaves();
-    await user().dblClick(screen.getByRole("button", { name: save }));
-    release();
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
-    const [method, path] = route.split(" ");
-    expect(calls.filter((call) => call.method === method && call.path === path)).toHaveLength(1);
-  });
+    it("can be saved again after a failure", async () => {
+      let broken = true;
+      const { onClose } = await open({
+        [route]: () =>
+          broken
+            ? { status: 500, body: { detail: "Something went wrong." } }
+            : { body: reply },
+      });
+      await user().click(screen.getByRole("button", { name: save }));
+      await waitFor(() => expect(toast.getHistory().length).toBeGreaterThan(0));
+      broken = false;
+      await user().click(screen.getByRole("button", { name: save }));
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+    });
 
-  it("leaves what's typed alone when the data behind it refreshes", async () => {
-    const { client } = await open({ [route]: reply });
-    await retype(field, "Still typing");
-    await act(() => client.invalidateQueries());
-    expect(box(field).value).toBe("Still typing");
-  });
-});
+    it("saves once, however quickly Save is pressed", async () => {
+      const { calls, onClose } = await open({ [route]: reply });
+      const release = holdSaves();
+      await user().dblClick(screen.getByRole("button", { name: save }));
+      release();
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      const [method, path] = route.split(" ");
+      expect(
+        calls.filter((call) => call.method === method && call.path === path),
+      ).toHaveLength(1);
+    });
+
+    it("leaves what's typed alone when the data behind it refreshes", async () => {
+      const { client } = await open({ [route]: reply });
+      await retype(field, "Still typing");
+      await act(() => client.invalidateQueries());
+      expect(box(field).value).toBe("Still typing");
+    });
+  },
+);
 
 describe("the contact form", () => {
   it("waits for the organizations, rather than showing an empty picker", async () => {
@@ -192,31 +240,57 @@ describe("the contact form", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
 
     arrive();
-    await user().click(await screen.findByRole("combobox", { name: "Organization" }));
-    expect(await screen.findByRole("option", { name: "Harbor & Pine" })).toBeTruthy();
+    await user().click(
+      await screen.findByRole("combobox", { name: "Organization" }),
+    );
+    expect(
+      await screen.findByRole("option", { name: "Harbor & Pine" }),
+    ).toBeTruthy();
   });
 
   it("closes and says so if the organizations can't be read, rather than showing none", async () => {
     const failure = vi.spyOn(toast, "error");
     const onClose = vi.fn();
-    mockApi({ "GET /organizations": () => ({ status: 500, body: { detail: "Something went wrong." } }) });
+    mockApi({
+      "GET /organizations": () => ({
+        status: 500,
+        body: { detail: "Something went wrong." },
+      }),
+    });
     renderApp(<ContactForm onClose={onClose} />);
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(failure).toHaveBeenCalledWith("Couldn't open the form. Try again.", expect.anything());
+    expect(failure).toHaveBeenCalledWith(
+      "Couldn't open the form. Try again.",
+      expect.anything(),
+    );
   });
 
   it("keeps what's typed when a new organization is added from the picker", async () => {
-    mockApi({ ...READS, "POST /organizations": { ...ORGANIZATION, id: 3, name: "Brand new" } });
+    mockApi({
+      ...READS,
+      "POST /organizations": { ...ORGANIZATION, id: 3, name: "Brand new" },
+    });
     renderApp(<ContactForm onClose={vi.fn()} />);
     await screen.findByLabelText("Name");
     await user().type(box("Name"), "Typed name");
     await user().type(box("Email"), "typed@example.com");
 
     await user().click(screen.getByRole("combobox", { name: "Organization" }));
-    await user().type(await screen.findByPlaceholderText("Search organizations"), "Brand new");
-    await user().click(await screen.findByRole("option", { name: /Add "Brand new"/ }));
-    await user().click(await screen.findByRole("button", { name: "Save organization" }));
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Save organization" })).toBeNull());
+    await user().type(
+      await screen.findByPlaceholderText("Search organizations"),
+      "Brand new",
+    );
+    await user().click(
+      await screen.findByRole("option", { name: /Add "Brand new"/ }),
+    );
+    await user().click(
+      await screen.findByRole("button", { name: "Save organization" }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Save organization" }),
+      ).toBeNull(),
+    );
 
     expect(box("Name").value).toBe("Typed name");
     expect(box("Email").value).toBe("typed@example.com");
@@ -230,14 +304,22 @@ describe("the activity form", () => {
     mockApi({
       "POST /activities": () => ({
         status: 422,
-        body: { detail: "Check the form.", fields: { deal_id: "That record no longer exists" } },
+        body: {
+          detail: "Check the form.",
+          fields: { deal_id: "That record no longer exists" },
+        },
       }),
     });
     renderApp(<LogActivity link={{ deal_id: 5 }} onClose={onClose} />);
-    await user().type(await screen.findByLabelText("Description"), "Called them");
+    await user().type(
+      await screen.findByLabelText("Description"),
+      "Called them",
+    );
     await user().click(screen.getByRole("button", { name: "Save activity" }));
 
-    await waitFor(() => expect(failure).toHaveBeenCalledWith("That record no longer exists"));
+    await waitFor(() =>
+      expect(failure).toHaveBeenCalledWith("That record no longer exists"),
+    );
     expect(onClose).not.toHaveBeenCalled();
     expect(box("Description").value).toBe("Called them");
   });
@@ -245,18 +327,30 @@ describe("the activity form", () => {
   it("keeps the follow-up date when the type changes", async () => {
     mockApi({});
     renderApp(<LogActivity link={{ deal_id: 5 }} onClose={vi.fn()} />);
-    await user().type(await screen.findByLabelText("Follow-up date"), "2027-01-02");
+    await user().type(
+      await screen.findByLabelText("Follow-up date"),
+      "2027-01-02",
+    );
     await user().selectOptions(screen.getByLabelText("Type"), "email");
     expect(box("Follow-up date").value).toBe("2027-01-02");
   });
 
   it("leaves the exact time alone when an edit doesn't touch it", async () => {
     const calls = mockApi({ "PATCH /activities/9": { id: 9 } });
-    renderApp(<EditActivity entry={{ ...ENTRY, at: "2026-10-30T15:20:37.123456Z" }} onClose={vi.fn()} />);
+    renderApp(
+      <EditActivity
+        entry={{ ...ENTRY, at: "2026-10-30T15:20:37.123456Z" }}
+        onClose={vi.fn()}
+      />,
+    );
     await retype("Description", "Better words");
     await user().click(screen.getByRole("button", { name: "Save activity" }));
-    await waitFor(() => expect(calls.some((call) => call.method === "PATCH")).toBe(true));
-    expect(calls.find((call) => call.method === "PATCH")?.body).toMatchObject({ occurred_at: "2026-10-30T15:20:37.123456Z" });
+    await waitFor(() =>
+      expect(calls.some((call) => call.method === "PATCH")).toBe(true),
+    );
+    expect(calls.find((call) => call.method === "PATCH")?.body).toMatchObject({
+      occurred_at: "2026-10-30T15:20:37.123456Z",
+    });
   });
 
   it("saves a new time when one is chosen", async () => {
@@ -265,21 +359,33 @@ describe("the activity form", () => {
     const when = screen.getByLabelText("When") as HTMLInputElement;
     fireEvent.change(when, { target: { value: "2026-01-02T09:30" } });
     await user().click(screen.getByRole("button", { name: "Save activity" }));
-    await waitFor(() => expect(calls.some((call) => call.method === "PATCH")).toBe(true));
+    await waitFor(() =>
+      expect(calls.some((call) => call.method === "PATCH")).toBe(true),
+    );
     expect(calls.find((call) => call.method === "PATCH")?.body).toMatchObject({
       occurred_at: new Date("2026-01-02T09:30").toISOString(),
     });
   });
 
   it("logs a new activity to the second, so it sorts above what came just before it", async () => {
-    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-30T15:20:37Z") });
+    vi.useFakeTimers({
+      toFake: ["Date"],
+      now: new Date("2026-10-30T15:20:37Z"),
+    });
     try {
       const calls = mockApi({ "POST /activities": { id: 9 } });
       renderApp(<LogActivity link={{ deal_id: 5 }} onClose={vi.fn()} />);
-      await user().type(await screen.findByLabelText("Description"), "Called them");
+      await user().type(
+        await screen.findByLabelText("Description"),
+        "Called them",
+      );
       await user().click(screen.getByRole("button", { name: "Save activity" }));
-      await waitFor(() => expect(calls.some((call) => call.method === "POST")).toBe(true));
-      expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({ occurred_at: "2026-10-30T15:20:37.000Z" });
+      await waitFor(() =>
+        expect(calls.some((call) => call.method === "POST")).toBe(true),
+      );
+      expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({
+        occurred_at: "2026-10-30T15:20:37.000Z",
+      });
     } finally {
       vi.useRealTimers();
     }
@@ -290,8 +396,13 @@ describe("the activity form", () => {
     renderApp(<EditActivity entry={ENTRY} onClose={vi.fn()} />);
     await user().clear(await screen.findByLabelText("Follow-up date"));
     await user().click(screen.getByRole("button", { name: "Save activity" }));
-    await waitFor(() => expect(calls.some((call) => call.method === "PATCH")).toBe(true));
-    expect(calls.find((call) => call.method === "PATCH")?.body).toMatchObject({ follow_up_date: null, follow_up_done: false });
+    await waitFor(() =>
+      expect(calls.some((call) => call.method === "PATCH")).toBe(true),
+    );
+    expect(calls.find((call) => call.method === "PATCH")?.body).toMatchObject({
+      follow_up_date: null,
+      follow_up_done: false,
+    });
   });
 });
 
@@ -302,7 +413,9 @@ describe("adding a record", () => {
     renderApp(<OrganizationForm onClose={onClose} />);
     await user().type(await screen.findByLabelText("Name"), "Harbor & Pine");
     const release = holdSaves();
-    await user().dblClick(screen.getByRole("button", { name: "Save organization" }));
+    await user().dblClick(
+      screen.getByRole("button", { name: "Save organization" }),
+    );
     release();
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(calls.filter((call) => call.method === "POST")).toHaveLength(1);
@@ -324,21 +437,34 @@ describe("adding a record", () => {
     const calls = mockApi({ "POST /organizations": ORGANIZATION });
     const onClose = vi.fn();
     renderApp(<OrganizationForm onClose={onClose} />);
-    await user().click(await screen.findByRole("button", { name: "Save organization" }));
+    await user().click(
+      await screen.findByRole("button", { name: "Save organization" }),
+    );
     expect(await screen.findByText("Enter a name")).toBeTruthy();
     await user().type(screen.getByLabelText("Name"), "Harbor & Pine");
-    await user().click(screen.getByRole("button", { name: "Save organization" }));
+    await user().click(
+      screen.getByRole("button", { name: "Save organization" }),
+    );
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(calls.filter((call) => call.method === "POST")).toHaveLength(1);
   });
 });
 
-type DeleteCase = { name: string; dialog: (onClose: () => void) => ReactElement; impact?: string; counts?: unknown; confirm: string; route: string };
+type DeleteCase = {
+  name: string;
+  dialog: (onClose: () => void) => ReactElement;
+  impact?: string;
+  counts?: unknown;
+  confirm: string;
+  route: string;
+};
 
 const DELETES: DeleteCase[] = [
   {
     name: "organization",
-    dialog: (onClose) => <DeleteOrganization id={1} name="Harbor & Pine" onClose={onClose} />,
+    dialog: (onClose) => (
+      <DeleteOrganization id={1} name="Harbor & Pine" onClose={onClose} />
+    ),
     impact: "GET /organizations/1/delete-impact",
     counts: { contacts: 1, deals: 2 },
     confirm: "Delete organization",
@@ -346,7 +472,9 @@ const DELETES: DeleteCase[] = [
   },
   {
     name: "contact",
-    dialog: (onClose) => <DeleteContact id={11} name="Sam Carter" onClose={onClose} />,
+    dialog: (onClose) => (
+      <DeleteContact id={11} name="Sam Carter" onClose={onClose} />
+    ),
     impact: "GET /contacts/11/delete-impact",
     counts: { deals: 1, activities: 3 },
     confirm: "Delete contact",
@@ -354,7 +482,9 @@ const DELETES: DeleteCase[] = [
   },
   {
     name: "deal",
-    dialog: (onClose) => <DeleteDeal id={5} name="Annual support" onClose={onClose} />,
+    dialog: (onClose) => (
+      <DeleteDeal id={5} name="Annual support" onClose={onClose} />
+    ),
     impact: "GET /deals/5/delete-impact",
     counts: { activities: 1, stage_changes: 2, won: false, value: 100 },
     confirm: "Delete deal",
@@ -362,58 +492,88 @@ const DELETES: DeleteCase[] = [
   },
   {
     name: "activity",
-    dialog: (onClose) => <DeleteActivity id={9} description="Called them" onClose={onClose} />,
+    dialog: (onClose) => (
+      <DeleteActivity id={9} description="Called them" onClose={onClose} />
+    ),
     confirm: "Delete activity",
     route: "DELETE /activities/9",
   },
 ];
 
-describe.each(DELETES)("the $name delete dialog", ({ dialog, impact, counts, confirm, route }) => {
-  const reads = impact ? { [impact]: counts } : {};
+describe.each(DELETES)(
+  "the $name delete dialog",
+  ({ dialog, impact, counts, confirm, route }) => {
+    const reads = impact ? { [impact]: counts } : {};
 
-  async function button() {
-    const found = await screen.findByRole("button", { name: confirm });
-    await waitFor(() => expect((found as HTMLButtonElement).disabled).toBe(false));
-    return found;
-  }
+    async function button() {
+      const found = await screen.findByRole("button", { name: confirm });
+      await waitFor(() =>
+        expect((found as HTMLButtonElement).disabled).toBe(false),
+      );
+      return found;
+    }
 
-  it("deletes once, however quickly it's pressed", async () => {
-    const calls = mockApi({ ...reads, [route]: () => ({ status: 204, body: null }) });
-    const onClose = vi.fn();
-    renderApp(dialog(onClose));
-    const pressed = await button();
-    const release = holdSaves();
-    await user().dblClick(pressed);
-    release();
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(calls.filter((call) => call.method === "DELETE")).toHaveLength(1);
-  });
-
-  it("stays open and says so if the delete fails, and can try again", async () => {
-    const failure = vi.spyOn(toast, "error");
-    let broken = true;
-    const calls = mockApi({
-      ...reads,
-      [route]: () => (broken ? { status: 500, body: { detail: "Something went wrong." } } : { status: 204, body: null }),
+    it("deletes once, however quickly it's pressed", async () => {
+      const calls = mockApi({
+        ...reads,
+        [route]: () => ({ status: 204, body: null }),
+      });
+      const onClose = vi.fn();
+      renderApp(dialog(onClose));
+      const pressed = await button();
+      const release = holdSaves();
+      await user().dblClick(pressed);
+      release();
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(calls.filter((call) => call.method === "DELETE")).toHaveLength(1);
     });
-    const onClose = vi.fn();
-    renderApp(dialog(onClose));
-    await user().click(await button());
-    await waitFor(() => expect(failure).toHaveBeenCalledWith("Something went wrong."));
-    expect(onClose).not.toHaveBeenCalled();
 
-    broken = false;
-    await user().click(await button());
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(calls.filter((call) => call.method === "DELETE")).toHaveLength(2);
-  });
-});
+    it("stays open and says so if the delete fails, and can try again", async () => {
+      const failure = vi.spyOn(toast, "error");
+      let broken = true;
+      const calls = mockApi({
+        ...reads,
+        [route]: () =>
+          broken
+            ? { status: 500, body: { detail: "Something went wrong." } }
+            : { status: 204, body: null },
+      });
+      const onClose = vi.fn();
+      renderApp(dialog(onClose));
+      await user().click(await button());
+      await waitFor(() =>
+        expect(failure).toHaveBeenCalledWith("Something went wrong."),
+      );
+      expect(onClose).not.toHaveBeenCalled();
 
-describe.each(DELETES.filter((item) => item.impact))("the $name delete dialog's counts", ({ dialog, impact, confirm }) => {
-  it("says so if they can't be read, and won't delete without them", async () => {
-    mockApi({ [impact!]: () => ({ status: 500, body: { detail: "Something went wrong." } }) });
-    renderApp(dialog(vi.fn()));
-    expect(await screen.findByText("Couldn't check what's linked, so this can't be deleted right now.")).toBeTruthy();
-    expect((screen.getByRole("button", { name: confirm }) as HTMLButtonElement).disabled).toBe(true);
-  });
-});
+      broken = false;
+      await user().click(await button());
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(calls.filter((call) => call.method === "DELETE")).toHaveLength(2);
+    });
+  },
+);
+
+describe.each(DELETES.filter((item) => item.impact))(
+  "the $name delete dialog's counts",
+  ({ dialog, impact, confirm }) => {
+    it("says so if they can't be read, and won't delete without them", async () => {
+      mockApi({
+        [impact!]: () => ({
+          status: 500,
+          body: { detail: "Something went wrong." },
+        }),
+      });
+      renderApp(dialog(vi.fn()));
+      expect(
+        await screen.findByText(
+          "Couldn't check what's linked, so this can't be deleted right now.",
+        ),
+      ).toBeTruthy();
+      expect(
+        (screen.getByRole("button", { name: confirm }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(true);
+    });
+  },
+);

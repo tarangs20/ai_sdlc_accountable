@@ -15,8 +15,18 @@ export function Organizations() {
 
   const columns = useMemo<TableColumn<OrganizationRow>[]>(
     () => [
-      { id: "name", header: "Name", value: (row) => row.name, searchable: true },
-      { id: "industry", header: "Industry", value: (row) => row.industry, searchable: true },
+      {
+        id: "name",
+        header: "Name",
+        value: (row) => row.name,
+        searchable: true,
+      },
+      {
+        id: "industry",
+        header: "Industry",
+        value: (row) => row.industry,
+        searchable: true,
+      },
       {
         id: "website",
         header: "Website",
@@ -35,8 +45,20 @@ export function Organizations() {
             </a>
           ),
       },
-      { id: "contacts", header: "Contacts", value: (row) => row.contact_count, numeric: true, width: "w-[100px]" },
-      { id: "open_deals", header: "Open deals", value: (row) => row.open_deal_count, numeric: true, width: "w-[110px]" },
+      {
+        id: "contacts",
+        header: "Contacts",
+        value: (row) => row.contact_count,
+        numeric: true,
+        width: "w-[100px]",
+      },
+      {
+        id: "open_deals",
+        header: "Open deals",
+        value: (row) => row.open_deal_count,
+        numeric: true,
+        width: "w-[110px]",
+      },
       {
         id: "open_value",
         header: "Open value",
@@ -60,7 +82,11 @@ export function Organizations() {
   return (
     <>
       <PageHeader title="Organizations">
-        <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setEditing("new")}
+        >
           Add organization
         </button>
       </PageHeader>
@@ -79,9 +105,18 @@ export function Organizations() {
         onDelete={setDeleting}
       />
       {editing && (
-        <OrganizationForm record={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />
+        <OrganizationForm
+          record={editing === "new" ? undefined : editing}
+          onClose={() => setEditing(null)}
+        />
       )}
-      {deleting && <DeleteOrganization id={deleting.id} name={deleting.name} onClose={() => setDeleting(null)} />}
+      {deleting && (
+        <DeleteOrganization
+          id={deleting.id}
+          name={deleting.name}
+          onClose={() => setDeleting(null)}
+        />
+      )}
     </>
   );
 }

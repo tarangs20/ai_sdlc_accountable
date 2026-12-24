@@ -1,10 +1,9 @@
 from datetime import date
 
-from conftest import NOW, TODAY
-from sqlalchemy import func, select
-
 from accountable import db
 from accountable.crm.tables import activities, stage_changes
+from conftest import NOW, TODAY
+from sqlalchemy import func, select
 
 
 def count(table, *where) -> int:
@@ -12,9 +11,13 @@ def count(table, *where) -> int:
         return conn.scalar(select(func.count()).select_from(table).where(*where))
 
 
-def test_deleting_an_organization_keeps_its_contacts_and_deals(api, make, deal_row, contact_row):
+def test_deleting_an_organization_keeps_its_contacts_and_deals(
+    api, make, deal_row, contact_row
+):
     organization = make.organization()
-    contacts = [make.contact(f"Contact {n}", organization_id=organization) for n in range(4)]
+    contacts = [
+        make.contact(f"Contact {n}", organization_id=organization) for n in range(4)
+    ]
     deals = [make.deal(f"Deal {n}", organization_id=organization) for n in range(3)]
 
     impact = api.get(f"/api/organizations/{organization}/delete-impact").json()
@@ -28,7 +31,9 @@ def test_deleting_an_organization_keeps_its_contacts_and_deals(api, make, deal_r
     assert all(deal_row(deal).organization_id is None for deal in deals)
 
 
-def test_deleting_a_contact_keeps_their_deals_and_removes_their_activities(api, make, deal_row):
+def test_deleting_a_contact_keeps_their_deals_and_removes_their_activities(
+    api, make, deal_row
+):
     contact = make.contact()
     deals = [make.deal(f"Deal {n}", main_contact_id=contact) for n in range(2)]
     make.activity(contact_id=contact)
@@ -88,7 +93,9 @@ def test_deleting_a_won_deal_says_so_and_its_revenue_leaves_the_dashboard(api, m
 def test_deleting_an_activity_removes_it_from_timelines_and_the_dashboard(api, make):
     contact = make.contact()
     deal = make.deal(main_contact_id=contact)
-    activity = make.activity(deal_id=deal, follow_up_date=date(2026, 11, 5), occurred_at=NOW)
+    activity = make.activity(
+        deal_id=deal, follow_up_date=date(2026, 11, 5), occurred_at=NOW
+    )
 
     assert api.get(f"/api/contacts/{contact}/timeline").json()["total"] == 1
     assert api.get("/api/dashboard").json()["follow_ups"]["upcoming"] == 1

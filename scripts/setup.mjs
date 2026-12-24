@@ -58,6 +58,13 @@ export function runSync(name, args, options = {}) {
   return spawnSync(command, commandArgs, { cwd: ROOT, stdio: "inherit", ...options });
 }
 
+// typescript-eslint pins root node_modules/typescript to 6.x, so the frontend's
+// own TypeScript 7 compiler may live nested under frontend/node_modules.
+export function frontendTsc() {
+  const nested = path.join(ROOT, "frontend", "node_modules", "typescript", "bin", "tsc");
+  return existsSync(nested) ? nested : path.join(ROOT, "node_modules", "typescript", "bin", "tsc");
+}
+
 function timeOf(file) {
   return existsSync(file) ? statSync(file).mtimeMs : null;
 }

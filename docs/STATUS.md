@@ -152,3 +152,13 @@ Accountable has only been run on a Mac. It's built to work the same on Windows a
 `npm test` runs the type check and every test: backend, frontend and end-to-end. It takes about two minutes on a 10-core Mac, and ends with a short summary. It keeps going if one part fails, names what failed at the end, and exits with an error. A leftover `.only` in a test also counts as a failure, because it would quietly skip other tests. It uses its own temporary databases, so it never touches your data.
 
 The end-to-end tests run side by side, using a number of workers chosen from your computer's cores and memory, so a smaller computer runs fewer at once and takes longer. To set the number yourself, for example while the computer is busy, run `ACCOUNTABLE_TEST_WORKERS=2 npm test`. The speed tests always run last and alone, so their timings are fair.
+
+## Linting and formatting
+
+Added `npm run check` and `npm run format`:
+
+- `npm run check` (`scripts/check.mjs`) runs Prettier (`--check`), ESLint (`@eslint/js`, `typescript-eslint` recommended, `eslint-plugin-react-hooks` flat recommended, `eslint-config-prettier`), Ruff format (`--check`), Ruff check, `tsc --noEmit` (using the frontend's TypeScript 7 compiler via `frontendTsc()` in `scripts/setup.mjs`, since `typescript-eslint` pins root `node_modules/typescript` to 6.x), `gitleaks dir . --no-banner --redact` (using `.gitleaks.toml`, which extends the default rules and allows the git-ignored `.env` plus installed/generated directories), and then `npm test`. It runs every step and exits non-zero if any fails.
+- `npm run check:quick` runs the same checks without Playwright's end-to-end and speed tests (`scripts/test.mjs --quick`).
+- `npm run format` (`scripts/format.mjs`) runs Prettier (`--write`) on `frontend` and Ruff format on `backend`.
+- Formatted `frontend` and `backend` and fixed all ESLint (6 errors, 3 warnings, plus newly uncovered React Compiler checks) and Ruff (38 errors) findings without weakening any rules.
+- `.prettierrc` sets `"endOfLine": "auto"` to match Ruff's default cross-platform line-ending handling with `core.autocrlf`.

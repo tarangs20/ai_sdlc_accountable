@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MemoryRouter, useLocation } from "react-router";
 
@@ -6,7 +13,13 @@ import { ApiError } from "../lib/api";
 import { user } from "../test-utils";
 import { DataTable, type TableColumn } from "./DataTable";
 
-type Row = { id: number; name: string; city: string | null; stage: string; amount: number | null };
+type Row = {
+  id: number;
+  name: string;
+  city: string | null;
+  stage: string;
+  amount: number | null;
+};
 
 const STAGE_ORDER = ["new", "qualified", "won"];
 
@@ -159,7 +172,11 @@ describe("sort", () => {
 
   it("marks the sorted heading", async () => {
     show(ROWS);
-    expect(screen.getByRole("columnheader", { name: /Name/ }).getAttribute("aria-sort")).toBe("ascending");
+    expect(
+      screen
+        .getByRole("columnheader", { name: /Name/ })
+        .getAttribute("aria-sort"),
+    ).toBe("ascending");
   });
 
   it("covers every row, not just the current page", async () => {
@@ -194,7 +211,10 @@ describe("paging", () => {
   it("stops at the last page", () => {
     show(many(120), "/?page=3");
     expect(names()).toHaveLength(20);
-    expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      (screen.getByRole("button", { name: "Next" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
   });
 });
 
@@ -218,7 +238,9 @@ describe("an address past the end", () => {
       </MemoryRouter>
     );
     const view = render(element(rows));
-    return { update: (next: Row[] | undefined) => view.rerender(element(next)) };
+    return {
+      update: (next: Row[] | undefined) => view.rerender(element(next)),
+    };
   }
 
   it("goes back a page when the only row on the last page is deleted", async () => {
@@ -251,13 +273,17 @@ describe("an address past the end", () => {
 
   it("keeps other settings when it moves", async () => {
     show(many(75), "/?page=9&status=lead&sort=amount&dir=desc");
-    await waitFor(() => expect(address()).toBe("?page=2&status=lead&sort=amount&dir=desc"));
+    await waitFor(() =>
+      expect(address()).toBe("?page=2&status=lead&sort=amount&dir=desc"),
+    );
   });
 
   it("invites the first record once every row is gone", async () => {
     const { update } = table(many(51), "/?page=2");
     update([]);
-    expect(await screen.findByText("No things yet. Add the first one.")).toBeTruthy();
+    expect(
+      await screen.findByText("No things yet. Add the first one."),
+    ).toBeTruthy();
     await waitFor(() => expect(address()).toBe(""));
   });
 
@@ -291,33 +317,49 @@ describe("an address that makes no sense", () => {
 describe("a failed read", () => {
   it("says so and offers to try again", async () => {
     const onRetry = vi.fn();
-    show(undefined, "/", { error: new ApiError("server", "Something went wrong."), onRetry });
-    expect(screen.getByRole("alert").textContent).toContain("Couldn't load this.");
+    show(undefined, "/", {
+      error: new ApiError("server", "Something went wrong."),
+      onRetry,
+    });
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Couldn't load this.",
+    );
     await user().click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
   it("doesn't invite a first record, as if the table were empty", () => {
-    show(undefined, "/", { error: new ApiError("server", "Something went wrong.") });
+    show(undefined, "/", {
+      error: new ApiError("server", "Something went wrong."),
+    });
     expect(screen.queryByText("No things yet. Add the first one.")).toBeNull();
   });
 
   it("leaves a lost connection to the message across the top", () => {
-    show(undefined, "/", { error: new ApiError("connection", "Can't reach Accountable.") });
+    show(undefined, "/", {
+      error: new ApiError("connection", "Can't reach Accountable."),
+    });
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("keeps the rows it has when a later read fails, and says so", async () => {
     const onRetry = vi.fn();
-    show(ROWS, "/", { error: new ApiError("server", "Something went wrong."), onRetry });
+    show(ROWS, "/", {
+      error: new ApiError("server", "Something went wrong."),
+      onRetry,
+    });
     expect(names()).toHaveLength(3);
-    expect(screen.getByRole("alert").textContent).toContain("Couldn't refresh this, so it may be out of date.");
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Couldn't refresh this, so it may be out of date.",
+    );
     await user().click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
   it("leaves a lost connection to the message across the top when it has rows too", () => {
-    show(ROWS, "/", { error: new ApiError("connection", "Can't reach Accountable.") });
+    show(ROWS, "/", {
+      error: new ApiError("connection", "Can't reach Accountable."),
+    });
     expect(names()).toHaveLength(3);
     expect(screen.queryByRole("alert")).toBeNull();
   });
@@ -353,7 +395,9 @@ describe("changes that land before the table has redrawn", () => {
     show(ROWS);
     act(() => {
       screen.getByRole("button", { name: "Amount" }).click();
-      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "a" } });
+      fireEvent.change(screen.getByRole("searchbox"), {
+        target: { value: "a" },
+      });
     });
     expect(address()).toContain("sort=amount");
     expect(address()).toContain("q=a");
@@ -365,7 +409,9 @@ describe("changes that land before the table has redrawn", () => {
     act(() => {
       heading.click();
       heading.click();
-      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "a" } });
+      fireEvent.change(screen.getByRole("searchbox"), {
+        target: { value: "a" },
+      });
     });
     expect(address()).toContain("dir=desc");
     expect(address()).toContain("q=a");
@@ -384,7 +430,9 @@ describe("changes that land before the table has redrawn", () => {
   it("keeps a search when the page changes straight after it", () => {
     show(many(120));
     act(() => {
-      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Row" } });
+      fireEvent.change(screen.getByRole("searchbox"), {
+        target: { value: "Row" },
+      });
       screen.getByRole("button", { name: "Next" }).click();
     });
     expect(address()).toContain("q=Row");
@@ -422,6 +470,8 @@ describe("rows", () => {
 
   it("links each row to its record", () => {
     show(ROWS);
-    expect(screen.getByRole("link", { name: "Bravo" }).getAttribute("href")).toBe("/things/1");
+    expect(
+      screen.getByRole("link", { name: "Bravo" }).getAttribute("href"),
+    ).toBe("/things/1");
   });
 });

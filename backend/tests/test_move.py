@@ -1,20 +1,31 @@
 from concurrent.futures import ThreadPoolExecutor
 
-from conftest import TODAY
-from sqlalchemy import select
-
 from accountable import db
 from accountable.crm.tables import deals, stage_changes
+from conftest import TODAY
+from sqlalchemy import select
 
 
 def column(stage: str) -> list[str]:
     with db.reading() as conn:
-        return list(conn.scalars(select(deals.c.name).where(deals.c.stage == stage).order_by(deals.c.position)))
+        return list(
+            conn.scalars(
+                select(deals.c.name)
+                .where(deals.c.stage == stage)
+                .order_by(deals.c.position)
+            )
+        )
 
 
 def positions(stage: str) -> list[int]:
     with db.reading() as conn:
-        return list(conn.scalars(select(deals.c.position).where(deals.c.stage == stage).order_by(deals.c.position)))
+        return list(
+            conn.scalars(
+                select(deals.c.position)
+                .where(deals.c.stage == stage)
+                .order_by(deals.c.position)
+            )
+        )
 
 
 def stage_change_count() -> int:
@@ -23,7 +34,9 @@ def stage_change_count() -> int:
 
 
 def move(api, deal: int, stage: str, before: int | None = None):
-    return api.post(f"/api/deals/{deal}/move", json={"stage": stage, "before_deal_id": before})
+    return api.post(
+        f"/api/deals/{deal}/move", json={"stage": stage, "before_deal_id": before}
+    )
 
 
 def make_column(make, stage: str, names: list[str]) -> dict[str, int]:
@@ -81,7 +94,11 @@ def test_moving_within_a_column_changes_only_the_place(api, make, deal_row):
     assert reply.status_code == 200
     assert column("proposal") == ["C", "A", "B"]
     after = deal_row(c)
-    assert (after.stage, after.probability, after.close_date) == (before.stage, before.probability, before.close_date)
+    assert (after.stage, after.probability, after.close_date) == (
+        before.stage,
+        before.probability,
+        before.close_date,
+    )
     assert stage_change_count() == 0
 
 
@@ -133,13 +150,19 @@ def test_a_move_across_columns_follows_the_stage_rules_and_says_what_changed(api
     assert body["deal"]["stage"] == "won"
     assert body["deal"]["probability"] == 100
     assert body["deal"]["close_date"] == TODAY.isoformat()
-    assert body["changes"] == {"close_date": TODAY.isoformat(), "new_customer": "Sam Carter"}
+    assert body["changes"] == {
+        "close_date": TODAY.isoformat(),
+        "new_customer": "Sam Carter",
+    }
     assert stage_change_count() == 1
 
 
 def test_a_move_says_nothing_extra_when_nothing_else_changed(api, make):
     deal = make.deal("Moved")
-    assert move(api, deal, "qualified").json()["changes"] == {"close_date": None, "new_customer": None}
+    assert move(api, deal, "qualified").json()["changes"] == {
+        "close_date": None,
+        "new_customer": None,
+    }
 
 
 def test_a_form_stage_change_and_a_new_deal_go_to_the_top(api, make):
@@ -158,7 +181,9 @@ def test_two_moves_at_once_leave_a_clean_column(api, make):
     anchor = target["Deal 5"]
 
     with ThreadPoolExecutor(max_workers=5) as pool:
-        replies = list(pool.map(lambda deal: move(api, deal, "proposal", anchor), movers))
+        replies = list(
+            pool.map(lambda deal: move(api, deal, "proposal", anchor), movers)
+        )
 
     assert all(reply.status_code == 200 for reply in replies)
     assert positions("proposal") == list(range(20))

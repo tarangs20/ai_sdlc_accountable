@@ -13,7 +13,13 @@ from sqlalchemy import Connection, delete, func, select
 
 from accountable import db
 from accountable.crm import sample_data
-from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
+from accountable.crm.tables import (
+    activities,
+    contacts,
+    deals,
+    organizations,
+    stage_changes,
+)
 
 
 def fill_sample(conn: Connection) -> None:

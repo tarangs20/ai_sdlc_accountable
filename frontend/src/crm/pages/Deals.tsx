@@ -28,13 +28,19 @@ export function Deals() {
   const stage = STAGES.find((item) => item === params.get("stage")) ?? null;
 
   const rows = useMemo(
-    () => (stage ? deals.data?.filter((row) => row.stage === stage) : deals.data),
+    () =>
+      stage ? deals.data?.filter((row) => row.stage === stage) : deals.data,
     [deals.data, stage],
   );
 
   const columns = useMemo<TableColumn<Deal>[]>(
     () => [
-      { id: "name", header: "Name", value: (row) => row.name, searchable: true },
+      {
+        id: "name",
+        header: "Name",
+        value: (row) => row.name,
+        searchable: true,
+      },
       {
         id: "organization",
         header: "Organization",
@@ -77,10 +83,14 @@ export function Deals() {
       {
         id: "expected",
         header: "Expected revenue",
-        value: (row) => (["won", "lost"].includes(row.stage) ? null : row.expected_revenue),
+        value: (row) =>
+          ["won", "lost"].includes(row.stage) ? null : row.expected_revenue,
         numeric: true,
         width: "w-[150px]",
-        cell: (row) => (["won", "lost"].includes(row.stage) ? "" : money(row.expected_revenue)),
+        cell: (row) =>
+          ["won", "lost"].includes(row.stage)
+            ? ""
+            : money(row.expected_revenue),
       },
       {
         id: "close_date",
@@ -120,7 +130,11 @@ export function Deals() {
   return (
     <>
       <PageHeader title="Deals">
-        <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setEditing("new")}
+        >
           Add deal
         </button>
       </PageHeader>
@@ -141,8 +155,19 @@ export function Deals() {
         filtered={stage !== null}
         clearParams={["stage"]}
       />
-      {editing && <DealForm record={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
-      {deleting && <DeleteDeal id={deleting.id} name={deleting.name} onClose={() => setDeleting(null)} />}
+      {editing && (
+        <DealForm
+          record={editing === "new" ? undefined : editing}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {deleting && (
+        <DeleteDeal
+          id={deleting.id}
+          name={deleting.name}
+          onClose={() => setDeleting(null)}
+        />
+      )}
     </>
   );
 }

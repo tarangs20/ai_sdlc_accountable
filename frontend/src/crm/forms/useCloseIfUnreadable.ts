@@ -8,11 +8,15 @@ type Read = { data: unknown; isError: boolean; isFetching: boolean };
  * list would look like an empty one, and invite adding a record that already exists.
  */
 export function useCloseIfUnreadable(reads: Read[], onClose: () => void) {
-  const failed = reads.some((read) => read.data === undefined && read.isError && !read.isFetching);
+  const failed = reads.some(
+    (read) => read.data === undefined && read.isError && !read.isFetching,
+  );
 
   useEffect(() => {
     if (!failed) return;
-    toast.error("Couldn't open the form. Try again.", { id: "form-unreadable" });
+    toast.error("Couldn't open the form. Try again.", {
+      id: "form-unreadable",
+    });
     onClose();
   }, [failed, onClose]);
 }

@@ -3,10 +3,9 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-from sqlalchemy import func, insert, select
-
 from accountable import db
 from accountable.crm.tables import contacts, organizations
+from sqlalchemy import func, insert, select
 
 
 def count(table) -> int:
@@ -122,4 +121,8 @@ def test_writes_go_one_at_a_time(database):
 
 
 def test_the_test_run_never_points_at_real_data():
-    assert not Path(os.environ["ACCOUNTABLE_DB"]).resolve().is_relative_to((db.ROOT / "data").resolve())
+    assert (
+        not Path(os.environ["ACCOUNTABLE_DB"])
+        .resolve()
+        .is_relative_to((db.ROOT / "data").resolve())
+    )

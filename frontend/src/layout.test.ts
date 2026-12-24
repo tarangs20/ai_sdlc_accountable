@@ -14,21 +14,33 @@ function filesIn(folder: string): string[] {
 }
 
 function code(folder: string) {
-  return filesIn(path.join(SOURCE, folder)).filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file));
+  return filesIn(path.join(SOURCE, folder)).filter(
+    (file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file),
+  );
 }
 
 describe("the plan's layout rules", () => {
-  it.each(["components", "lib"])("%s holds only what any area could use", (folder) => {
-    for (const file of code(folder)) {
-      expect(readFileSync(file, "utf8"), file).not.toMatch(/from "[^"]*\/crm\//);
-    }
-  });
+  it.each(["components", "lib"])(
+    "%s holds only what any area could use",
+    (folder) => {
+      for (const file of code(folder)) {
+        expect(readFileSync(file, "utf8"), file).not.toMatch(
+          /from "[^"]*\/crm\//,
+        );
+      }
+    },
+  );
 });
 
 describe("talking to the backend", () => {
   it("only happens in the fetch client, so every reply gets the same error handling", () => {
     const callers = filesIn(SOURCE)
-      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file) && !file.endsWith("test-utils.tsx"))
+      .filter(
+        (file) =>
+          /\.tsx?$/.test(file) &&
+          !/\.test\.tsx?$/.test(file) &&
+          !file.endsWith("test-utils.tsx"),
+      )
       .filter((file) => /\bfetch\(/.test(readFileSync(file, "utf8")))
       .map((file) => path.relative(SOURCE, file));
     expect(callers).toEqual(["lib/api.ts"]);

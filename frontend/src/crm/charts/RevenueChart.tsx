@@ -1,4 +1,12 @@
-import { Area, CartesianGrid, ComposedChart, Line, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 import { money, shortMoney } from "../../lib/money";
 import type { Dashboard } from "../queries";
@@ -6,12 +14,26 @@ import { ChartTooltip } from "./ChartTooltip";
 import { REVENUE_MARGIN, revenueEdges, useSize } from "./geometry";
 import { MonthsTable } from "./MonthsTable";
 
-const AXIS_TEXT = { fill: "var(--color-ink)", fontSize: 12, fontFamily: "var(--font-mono)", fontWeight: 500 };
+const AXIS_TEXT = {
+  fill: "var(--color-ink)",
+  fontSize: 12,
+  fontFamily: "var(--font-mono)",
+  fontWeight: 500,
+};
 
 function niceTop(value: number) {
   const power = 10 ** Math.floor(Math.log10(value));
   const scaled = value / power;
-  const step = scaled <= 1 ? 1 : scaled <= 2 ? 2 : scaled <= 2.5 ? 2.5 : scaled <= 5 ? 5 : 10;
+  const step =
+    scaled <= 1
+      ? 1
+      : scaled <= 2
+        ? 2
+        : scaled <= 2.5
+          ? 2.5
+          : scaled <= 5
+            ? 5
+            : 10;
   return step * power;
 }
 
@@ -30,7 +52,12 @@ type TipProps = { active?: boolean; payload?: { payload: Row }[] };
 function Tip({ active, payload }: TipProps) {
   const row = payload?.[0]?.payload;
   if (!active || row?.revenue === undefined) return null;
-  return <ChartTooltip value={money(row.revenue)} label={row.current ? `${row.label} so far` : row.label} />;
+  return (
+    <ChartTooltip
+      value={money(row.revenue)}
+      label={row.current ? `${row.label} so far` : row.label}
+    />
+  );
 }
 
 type TickProps = { x?: number; y?: number; payload?: { value: number } };
@@ -47,14 +74,25 @@ type DotProps = { cx?: number; cy?: number; payload?: Row };
 
 function EndDot({ cx, cy, payload }: DotProps) {
   if (!payload?.current || cx === undefined || cy === undefined) return null;
-  return <circle cx={cx} cy={cy} r={5} fill="var(--color-ink)" stroke="#fff" strokeWidth={2} />;
+  return (
+    <circle
+      cx={cx}
+      cy={cy}
+      r={5}
+      fill="var(--color-ink)"
+      stroke="#fff"
+      strokeWidth={2}
+    />
+  );
 }
 
 export function RevenueChart({ months }: { months: Dashboard["months"] }) {
   const { ref, size } = useSize();
   const top = niceTop(Math.max(...months.map((month) => month.revenue)));
   const last = months.length - 1;
-  const shown = size.width > REVENUE_MARGIN.left + REVENUE_MARGIN.right && size.height > REVENUE_MARGIN.top + REVENUE_MARGIN.bottom;
+  const shown =
+    size.width > REVENUE_MARGIN.left + REVENUE_MARGIN.right &&
+    size.height > REVENUE_MARGIN.top + REVENUE_MARGIN.bottom;
   const edges = revenueEdges(size.width, size.height, months.length, top);
 
   const rows: Row[] = [
@@ -92,7 +130,9 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
               width={size.width - REVENUE_MARGIN.left}
               vertical={false}
               stroke="var(--color-grid)"
-              horizontalValues={[0.25, 0.5, 0.75, 1].map((share) => top * share)}
+              horizontalValues={[0.25, 0.5, 0.75, 1].map(
+                (share) => top * share,
+              )}
             />
             <XAxis
               type="number"
@@ -117,7 +157,10 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
               tickMargin={12}
               allowDataOverflow
             />
-            <Tooltip content={<Tip />} cursor={{ stroke: "var(--color-ink)", strokeWidth: 1 }} />
+            <Tooltip
+              content={<Tip />}
+              cursor={{ stroke: "var(--color-ink)", strokeWidth: 1 }}
+            />
             <Area
               type="linear"
               dataKey="fill"

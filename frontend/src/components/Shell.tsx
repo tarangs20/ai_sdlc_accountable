@@ -37,13 +37,18 @@ export function Shell() {
             </NavLink>
           ))}
         </nav>
-        <span className="num ml-auto text-[13px] text-muted">{formatDate(today)}</span>
+        <span className="num ml-auto text-[13px] text-muted">
+          {formatDate(today)}
+        </span>
       </header>
       <ConnectionMessage />
       <main className="flex min-h-0 flex-1 flex-col">
         <Outlet />
       </main>
-      <Toaster position="bottom-center" toastOptions={{ className: "font-sans" }} />
+      <Toaster
+        position="bottom-center"
+        toastOptions={{ className: "font-sans" }}
+      />
     </div>
   );
 }

@@ -2,7 +2,13 @@ import { money } from "../../lib/money";
 import type { Dashboard } from "../queries";
 
 /** The figures behind both monthly charts, for anyone who can't see them. */
-export function MonthsTable({ months, caption }: { months: Dashboard["months"]; caption: string }) {
+export function MonthsTable({
+  months,
+  caption,
+}: {
+  months: Dashboard["months"];
+  caption: string;
+}) {
   return (
     <table className="sr-only">
       <caption>{caption}</caption>

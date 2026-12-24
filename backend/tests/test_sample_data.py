@@ -1,14 +1,27 @@
 from collections import Counter
 from datetime import date, datetime, timedelta
+from itertools import pairwise
 
 import pytest
-from sqlalchemy import select
-
 from accountable import db
 from accountable.crm import rules, sample_data
-from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
+from accountable.crm.tables import (
+    activities,
+    contacts,
+    deals,
+    organizations,
+    stage_changes,
+)
+from sqlalchemy import select
 
-DAYS = [date(2027, 1, 1), date(2027, 3, 1), date(2028, 2, 29), date(2027, 1, 31), date(2026, 10, 31), date(2026, 7, 14)]
+DAYS = [
+    date(2027, 1, 1),
+    date(2027, 3, 1),
+    date(2028, 2, 29),
+    date(2027, 1, 31),
+    date(2026, 10, 31),
+    date(2026, 7, 14),
+]
 
 
 def rows_of(conn, table):
@@ -46,7 +59,9 @@ def months_back(today: date, count: int) -> list[tuple[int, int]]:
 
 def test_activity_types_are_spread_through_the_working_day(seeded):
     for kind in ("call", "email", "note"):
-        hours = {row.occurred_at.hour for row in seeded["activities"] if row.type == kind}
+        hours = {
+            row.occurred_at.hour for row in seeded["activities"] if row.type == kind
+        }
         assert len(hours) >= 6
 
 
@@ -62,7 +77,11 @@ def test_at_least_six_industries(seeded):
 
 
 def test_every_status(seeded):
-    assert {row.status for row in seeded["contacts"]} == {"lead", "qualified", "customer"}
+    assert {row.status for row in seeded["contacts"]} == {
+        "lead",
+        "qualified",
+        "customer",
+    }
 
 
 def test_every_won_deals_main_contact_is_a_customer(seeded):
@@ -77,7 +96,9 @@ def test_open_deals(seeded):
     open_deals = [row for row in seeded["deals"] if row.stage in rules.OPEN_STAGES]
     assert len(open_deals) == 36
     assert {row.stage for row in open_deals} == set(rules.OPEN_STAGES)
-    assert sum(rules.is_late(row.stage, row.close_date, today) for row in open_deals) >= 5
+    assert (
+        sum(rules.is_late(row.stage, row.close_date, today) for row in open_deals) >= 5
+    )
 
     index = today.year * 12 + today.month - 1
     coming = {(row.close_date.year, row.close_date.month) for row in open_deals}
@@ -101,7 +122,11 @@ def test_a_win_in_every_month_with_none_in_the_future(seeded):
 
 
 def test_lost_deals_are_never_in_the_future(seeded):
-    assert all(row.close_date <= seeded["today"] for row in seeded["deals"] if row.stage == "lost")
+    assert all(
+        row.close_date <= seeded["today"]
+        for row in seeded["deals"]
+        if row.stage == "lost"
+    )
 
 
 def test_at_least_two_wins_this_month(seeded):
@@ -109,7 +134,8 @@ def test_at_least_two_wins_this_month(seeded):
     this_month = [
         row
         for row in seeded["deals"]
-        if row.stage == "won" and (row.close_date.year, row.close_date.month) == (today.year, today.month)
+        if row.stage == "won"
+        and (row.close_date.year, row.close_date.month) == (today.year, today.month)
     ]
     assert len(this_month) >= 2
 
@@ -134,7 +160,9 @@ def test_activities(seeded):
 
 
 def test_nothing_logged_is_in_the_future(seeded):
-    limit = datetime.combine(seeded["today"] + timedelta(days=1), datetime.min.time()) + timedelta(hours=14)
+    limit = datetime.combine(
+        seeded["today"] + timedelta(days=1), datetime.min.time()
+    ) + timedelta(hours=14)
     assert all(row.occurred_at < limit for row in seeded["activities"])
 
 
@@ -167,7 +195,7 @@ def test_every_deal_has_a_full_stage_history(seeded):
         assert steps, deal.name
         assert steps[0].from_stage == "new"
         assert steps[-1].to_stage == deal.stage
-        for before, after in zip(steps, steps[1:]):
+        for before, after in pairwise(steps):
             assert before.to_stage == after.from_stage
             assert before.changed_at < after.changed_at
 
@@ -182,9 +210,24 @@ def test_only_example_addresses(seeded):
 def test_the_same_content_each_time(database):
     def snapshot(conn):
         return (
-            [tuple(row) for row in conn.execute(select(deals.c.name, deals.c.stage, deals.c.value, deals.c.close_date))],
-            [tuple(row) for row in conn.execute(select(contacts.c.name, contacts.c.email))],
-            [tuple(row) for row in conn.execute(select(activities.c.type, activities.c.description))],
+            [
+                tuple(row)
+                for row in conn.execute(
+                    select(
+                        deals.c.name, deals.c.stage, deals.c.value, deals.c.close_date
+                    )
+                )
+            ],
+            [
+                tuple(row)
+                for row in conn.execute(select(contacts.c.name, contacts.c.email))
+            ],
+            [
+                tuple(row)
+                for row in conn.execute(
+                    select(activities.c.type, activities.c.description)
+                )
+            ],
         )
 
     day = date(2026, 10, 31)
@@ -199,6 +242,9 @@ def test_the_same_content_each_time(database):
 
 def test_won_and_lost_columns_start_newest_first(seeded):
     for stage in ("won", "lost"):
-        column = sorted((row for row in seeded["deals"] if row.stage == stage), key=lambda row: row.position)
+        column = sorted(
+            (row for row in seeded["deals"] if row.stage == stage),
+            key=lambda row: row.position,
+        )
         dates = [row.close_date for row in column]
         assert dates == sorted(dates, reverse=True)

@@ -8,12 +8,22 @@ import { api } from "../lib/api";
 import { ConnectionMessage } from "./ConnectionMessage";
 
 function Reader() {
-  const read = useQuery({ queryKey: ["read"], queryFn: () => api<string>("/read") });
+  const read = useQuery({
+    queryKey: ["read"],
+    queryFn: () => api<string>("/read"),
+  });
   return <p>{read.data ?? "Nothing yet"}</p>;
 }
 
-function reply(status: number, body: unknown, contentType = "application/json") {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": contentType } });
+function reply(
+  status: number,
+  body: unknown,
+  contentType = "application/json",
+) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": contentType },
+  });
 }
 
 afterEach(async () => {
@@ -28,11 +38,18 @@ describe("when the connection comes back", () => {
     vi.stubGlobal("fetch", async (url: string) => {
       if (url !== "/api/read") return reply(200, {});
       reads += 1;
-      return reads === 1 ? new Response("", { status: 500, headers: { "content-type": "text/plain" } }) : reply(200, "Read again");
+      return reads === 1
+        ? new Response("", {
+            status: 500,
+            headers: { "content-type": "text/plain" },
+          })
+        : reply(200, "Read again");
     });
 
     render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: queryDefaults })}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: queryDefaults })}
+      >
         <ConnectionMessage />
         <Reader />
       </QueryClientProvider>,
