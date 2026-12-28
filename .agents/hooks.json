@@ -1,0 +1,16 @@
+{
+  "block-env-edit": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/block-env-edit.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

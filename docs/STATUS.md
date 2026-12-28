@@ -162,3 +162,8 @@ Added `npm run check` and `npm run format`:
 - `npm run format` (`scripts/format.mjs`) runs Prettier (`--write`) on `frontend` and Ruff format on `backend`.
 - Formatted `frontend` and `backend` and fixed all ESLint (6 errors, 3 warnings, plus newly uncovered React Compiler checks) and Ruff (38 errors) findings without weakening any rules.
 - `.prettierrc` sets `"endOfLine": "auto"` to match Ruff's default cross-platform line-ending handling with `core.autocrlf`.
+
+## Hooks
+
+- **Pre-commit (`lefthook.yml`)**: installed `lefthook` as a dev dependency (`"prepare": "lefthook install"` in `package.json`, synced to `.git/hooks/pre-commit`). Runs `format` first (`prettier --write --ignore-unknown` on staged `frontend/**` and `ruff format` on staged `backend/*.py` and `backend/**/*.py`, both with `stage_fixed: true`), then `checks` in parallel (`eslint`, `ruff check`, `node scripts/typecheck.mjs` via `frontendTsc()`, and `gitleaks git --pre-commit --staged --no-banner --redact`). Skips tests to stay fast (~4.5s warm).
+- **Agent hook (`.agents/hooks.json`, `.agents/hooks/block-env-edit.mjs`)**: Antigravity `PreToolUse` hook matching `edit_file`, `write_file`, and `run_command`. Blocks edits, writes, shell redirects, mutating file commands, and scripted writes targeting `.env` (including uppercase/trailing-dot variants and nested paths) while allowing `.env.example`, reads, and unrelated files.
