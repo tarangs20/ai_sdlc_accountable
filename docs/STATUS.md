@@ -1,23 +1,169 @@
-The Accountable MVP is implemented and all test suites pass.
+The MVP is built and its automated tests pass. `docs/spec.md` describes the whole product as it stands today, `docs/TECH_STACK.md` has the stack, and `docs/changes/mvp/` holds the original `intent.md` and `plan.md` that were followed. Stage 6 is complete.
 
-## How to Run
+## Build progress
 
-From the repository root:
+- **Phase 1, a shell that runs:** done.
+- **Phase 2, database, rules and sample data:** done.
+- **Phase 3, the API:** done. At the 1,000 contacts, 500 deals and 5,000 activities limit, the dashboard's data arrives in about 22ms against a 200ms limit.
+- **Phase 4, tables and forms:** done.
+- **Phase 5, record pages and timelines:** done.
+- **Phase 6, pipeline:** done. The first board used `@dnd-kit/sortable` and had a 241ms task at the limits, so it now has one draggable and a droppable per column, and slides the cards apart itself. The longest task while dragging into a 240-card column is about 70ms to 180ms, against the project owner's limit of about 250ms. `@dnd-kit/sortable` is gone and the spec says why.
+- **Phase 7, dashboard:** done. It was checked against the mockup at both sizes with sample data, an empty database and data at the limits.
+- **Phase 8, finish the build:** done.
 
-- **Start the app**: `npm run dev` (starts FastAPI on `http://127.0.0.1:8000` and Vite on `http://localhost:5173`; on Windows PowerShell if `npm.ps1` is blocked by execution policy, use `npm.cmd run dev`)
-- **Reset sample data**: `npm run seed`
-- **Run all tests**: `npm test` (runs `pytest`, `vitest`, and Playwright E2E tests against isolated test databases)
+## Compared with the chosen mockup
 
-## Completed
+The app was compared with `docs/mockups/4-chosen-design.html` using Playwright, at 1440 by 900 and 1280 by 720, with the sample data seeded for the mockup's date of Oct 31, 2026. The Pipeline matches the mockup exactly. The Dashboard's layout, figures and charts match to within a pixel, and its Recent activity list holds different entries, because the mockup's are examples. Organizations, Contacts and Deals aren't in the mockup, and use the same shell, colors and type.
 
-- Clarified and recorded MVP requirements and design decisions in `docs/intent.md`.
-- Authored the MVP requirements, Mermaid ERD, and technical/visual design specification in `docs/spec.md`.
-- Built the FastAPI + SQLAlchemy Core + SQLite backend (`backend/db.py`, `backend/schemas.py`, `backend/services.py`, `backend/main.py`, `backend/seed.py`) with automatic seeding (`7` orgs, `14` contacts, `17` deals, `22` activities including overdue/upcoming follow-ups), 5-stage sales funnel (`New`, `Qualified`, `Proposal`, `Negotiation`, `Won`; `Lost` excluded), `NULL`-last `close_date` sorting, stage probability defaults, automatic `Won`/`Lost` close dates, automatic stage-change timeline entries, pipeline card position persistence, and cascade-delete impact checks.
-- Built the React + TypeScript + Vite frontend (`frontend/`) following the Accountable brand guidelines and **Mockup 2 (Split Command)** layout (light mode `#F0F4F5` surface, `#FFFFFF` borderless rounded cards, floating top pill navigation bar, locally bundled `Instrument Sans`, `Instrument Serif`, and `JetBrains Mono` fonts, and Midnight/Sea Green/Marigold/Coral/Cerulean/Raspberry palette with `#047A5B` white-text `Won` stage) across all five sections: Dashboard (2×2 KPIs + Recharts 5-stage tapering funnel + monthly Revenue Won line chart + monthly Deals Won bar chart + Overdue/Upcoming follow-ups + Recent activity with type badges), Pipeline (white board wrapper, full-column drop targets, stage pills, probability bars, late-deal highlights, `Won`/`Lost` quick actions), Deals (`NULL`-last close-date sorting, `Mark won`/`Mark lost` from any stage), Contacts (status filter), and Organizations. Activity timelines support explicit pre-selected Contact linking from Deals, editable `occurred_at` ("when it happened"), and confirm-before-delete for individual activities.
-- Added and verified backend (`backend/tests/test_api.py`), frontend (`frontend/src/test/format.test.tsx`, `frontend/src/test/components.test.tsx`), and Playwright Chrome E2E (`e2e/crm.spec.ts`) test suites: **8 pytest passed**, **13 vitest passed**, **`tsc -b && vite build` passed**, and **1 Playwright E2E passed (11.4s)** with zero console errors, zero page errors, zero external requests, and zero horizontal overflow at `1440×900` and `1024×768`.
-- Created three HTML/PNG mockups in `docs/mockups/` following `docs/spec.md` and the brand skill. Selected **Mockup 2 (Split Command)** as the layout direction and authored `docs/plan.md`. All planned code and test changes are implemented.
-- Verified `npm test` (`scripts/test.mjs` + `e2e/playwright.config.ts`) runs all three suites against isolated test databases, exits non-zero if any suite fails, and prints a summary. Fixed the Windows Playwright teardown hang by having `scripts/test.mjs` spawn/stop the backend (`uvicorn`) and frontend (`vite`) directly (via `ACCOUNTABLE_E2E_EXTERNAL_SERVER=1`, keeping standalone Playwright `webServer` support intact) and documented `npm test` in `AGENTS.md`.
-- Visually audited all 5 routes in Playwright Chrome at `1440×900` and `1024×768` against **Mockup 2 (Split Command)** (`docs/mockups/mockup-2-split-command.png`) and fixed differences: capped and scrolled the Dashboard Follow-ups list (`max-height: 220px`) to eliminate empty vertical space beneath the two charts, switched the Recharts 5-stage funnel to `lastShapeType="rectangle"` with wider weights `[100, 88, 76, 64, 52]` and a 5-row grid legend so `Won (6)` never clips at `1024px` and dollar values align center-to-center with each band, switched the Revenue Won line chart to `type="linear"` with `isAnimationActive={false}` on both charts and extra right margin (`18px`) so `Dec` never clips, tightened Follow-ups rows and muted contact links, gave Pipeline lane `+ Add` chips a white surface background so they stand out on `#F0F4F5` lanes, and kept stage-color probability bars on late Pipeline cards. Updated Dashboard funnel assertions in `frontend/src/test/components.test.tsx` and `e2e/crm.spec.ts`.
-- Latest verification: **`tsc -b && vite build` passed**, **`npm.cmd test` passed (exit code 0)** — **8 pytest passed (3.97s)**, **13 vitest passed (24.03s)**, **1 Playwright E2E passed (23.5s)** with zero console errors, zero page errors, zero external requests, and zero horizontal overflow at `1440×900` and `1024×768`.
-- Added the merge review policy in `docs/REVIEW.md` (defining Bugs, Security, and `spec.md`/`plan.md` review passes, Important vs. Nit criteria) on branch `docs/review`, and reviewed `docs/review` against `main` (report only, no code changes).
-- Known follow-up: manual visual review of detail pages (`DealDetailPage`, `ContactDetailPage`, `OrganizationDetailPage`) and modal states in Chrome is recommended if further polish is desired.
+## Review findings
+
+The `mvp` branch was reviewed against `main` using `docs/REVIEW.md`. `npm test` passed at the time (657 tests), so none of these were caught by a test. Each was reproduced on a throwaway copy of the app. All of them are now fixed, with tests.
+
+### Important
+
+1. **Other local pages could reach the data.** Vite's default CORS setting trusts localhost origins, so a page on another local port could read and change every record through `/api`, and download `data/accountable.db` through `/@fs/`. Outside websites were still blocked. (Spec: Security) Fixed: CORS is off in Vite, and it serves only `frontend/` and the packages.
+2. **Show more blanked the timeline at 500 entries.** The list asked for a growing `limit`, the API caps `limit` at 500, and the 422 that followed emptied the list. (A5) Fixed: timelines load a page at a time, and a failed Show more keeps what's showing.
+3. **Changing the stage overwrote a typed close date.** Moving between open stages cleared it when adding a deal and put back the saved date when editing one. (S1, F8) Fixed.
+4. **Deleting the only row on the last page left an empty table with no paging.** The page number stayed in the address, so a refresh didn't help. (T5) Fixed: an address past the end moves to the last page.
+5. **Overlapping moves lost their messages.** Only the latest move showed its message, and a failed first move said nothing. (P4, P8) Fixed: the messages run for every move, even after leaving the board.
+6. **A failed read showed a blank page with no message.** This covered the dashboard, the tables, the pipeline, the record pages and the timelines. Fixed: each says so and offers Try again. (N6)
+
+### Nits
+
+1. **Bad addresses:** `/deals/abc` and very large ids showed a blank page, a very large id was a 500 from the backend, and an unknown address showed React Router's developer error page with no top bar. (N4, Q2) Fixed.
+2. **Invisible save error:** an error on a field the form doesn't show, such as logging an activity on a deal that has since been deleted, showed nothing. Fixed: it shows as a message.
+3. **The dashboard's won links used a text search for "won"**, so an open deal called "Wonderland rollout" appeared among the wins. (H2) Fixed: they filter on the stage.
+4. **The activity delete dialog didn't name the activity.** (D1) Fixed.
+5. **`components/Shell.tsx` imported from `crm/`**, which the plan's layout rules don't allow. Fixed, and a test now enforces the rule.
+
+### Found while testing the same ideas elsewhere
+
+Applying each failure above to other features turned up these, all fixed:
+
+- **A failed read looked like real data:** the Pipeline showed $0 totals and Contacts showed zero counts.
+- **Forms hid failed reads:** the contact form offered "No organizations match" and an Add button, the deal form's button did nothing, and a delete dialog stayed on "Checking what's linked" for good.
+- **Input the backend couldn't store crashed it with a 500:** text with no valid encoding in any text field, and an activity time at the very start or end of the calendar.
+- **The When box dropped the seconds:** an activity logged just now sorted below things that happened moments earlier, and any edit quietly moved its time.
+- **A double click sent twice:** in Chrome, an instant double click logged an activity twice, and sent a delete twice, which could leave the dialog open with an error. Saving an organization, contact or deal was already safe.
+
+### What the tests now cover
+
+`backend/tests/test_every_route.py` takes the list of routes from the app, so a new route gets its checks automatically. `e2e/security.spec.ts` goes through the Vite address, because the old security tests only reached the backend. `e2e/failures.spec.ts` runs each failure across every screen it applies to.
+
+That brought `npm test` to 1,291 tests. The new ones were also run against the code as it was before the fixes: 123 backend, 64 frontend and 54 end-to-end tests fail there. The rest pass on both, because they guard behavior that was already right.
+
+## Second review
+
+A second review of the `mvp` branch against `main` using `docs/REVIEW.md` found these, with all 1,291 tests passing. Each was reproduced in Chrome or with a test before the fix, and all are now fixed, with tests.
+
+### Important
+
+1. **A failed refresh said nothing.** A screen only reported a failed read if it had nothing to show, so the dashboard could keep showing $84,500 with $184,500 on the server. A test asserted this on all 11 screens, which is why nothing caught it. (N6) Fixed: the screen keeps what it has, says "Couldn't refresh this, so it may be out of date" and offers Try again.
+2. **Two failed moves could leave a card in the wrong place.** Each failure put back a copy of the whole board, and the later copy still held the earlier move. With the backend gone, a card stayed in Won under a message saying it was back, with the wrong board total. Ticks did the same. (P4) Fixed: the board shows what the server has confirmed plus the moves still on their way, and a failed tick puts back only its own follow-up.
+3. **The first load could stay blank.** Any good reply cleared the connection message without reading again what had failed, which left no message and no Try again. (N5) Fixed: whichever reply shows the connection is back, what failed is read again.
+4. **Ids were reused.** Deleting the newest record freed its id for the next one, so an old address opened a different record. (N4) Fixed: the `0002` migration rebuilds every table so ids are never reused, and `data/accountable.db` picks this up by itself at the next start, keeping every row. Migrations now run in one transaction with foreign keys off, because rebuilding a table with them on deletes linked activities and blanks links.
+
+### Nits
+
+1. **Ticks could flicker back:** two quick ticks read everything again after the first, which brought the second back for a moment. Fixed: it reads once, after the last.
+2. **Empty-looking picker:** while its list loaded, the contact form said "No organizations match" and offered Add. Fixed: the form waits, as the deal form does.
+3. **Timeline paging:** a change in another window could repeat or skip an entry on Show more. Fixed: each entry shows once, and the timeline reads again if the list moved.
+4. **Website checks disagreed:** the browser passed `http:example.com` and the backend refused it. Fixed: both now run the same cases from `shared/website-cases.json`.
+5. **Raw SQL:** the check constraint was a SQL string. Fixed: it's a SQLAlchemy expression, and a test now enforces that.
+
+Three smaller points from the same review are fixed too:
+
+- **Stale error:** adding a contact from the deal form filled in the organization but left "Choose an organization" showing.
+- **A card moved above itself:** an API call that moved a card across columns with itself as the place left it unplaced, tied with another card. It now goes to the end. The app can't send this.
+- **The spec's file tree** now lists `test-plan.mjs`, `test-report.mjs` and `test-servers.mjs`.
+
+`npm test` now runs 1,352 tests.
+
+## Third review
+
+A third review of the `mvp` branch against `main` using `docs/REVIEW.md` found these, with all 1,352 tests passing.
+
+### Important
+
+1. **"Today" froze in an open tab.** The top bar's date and the Late and Overdue chips read the clock once while drawing. A tab left open overnight kept yesterday's date until a full reload, and a deal due yesterday didn't show as late on the Pipeline. Reproduced in Chrome by moving the clock past midnight. (T8, P6) Fixed: `lib/useToday.ts` checks the clock every minute and whenever the window is used again, because timers stop while a laptop sleeps. The dashboard reads its figures again when the day changes, because the backend works them out for one day. The 16 new tests were also run against the code before the fix, and all but the one guarding against needless reads fail there.
+2. **The fixes from the first two reviews aren't committed.** `frontend/vite.config.ts` at the last commit has neither `cors: false` nor `fs.allow`, and the `0002` migration isn't tracked, so merging the branch as committed would bring those problems back. Still open: the plan leaves commits to the project owner, and this has to happen before the merge.
+
+### Nits
+
+Both still open:
+
+1. **Clear search also clears the filter:** with a status or stage filter on, it drops the filter as well as the search, though T7 only mentions the search. A test asserts this for the won list, so it's deliberate, but the spec doesn't say so.
+2. **SQLite handling outside `db.py`:** `crm/timeline.py` works around SQLite returning union columns as text, and the plan keeps SQLite-specific code in `db.py`. It's harmless today.
+
+`npm test` now runs 1,368 tests.
+
+## Running Accountable
+
+This runs on your own computer, and nothing you enter leaves it.
+
+### Install two things, once
+
+1. **Node**, version 24 or later: get the LTS installer from <https://nodejs.org>.
+2. **uv**: follow the steps at <https://docs.astral.sh/uv/getting-started/installation/>.
+
+You'll also need Google Chrome, which is the one browser Accountable is tested with.
+
+### Start it
+
+Open a terminal in this folder and run:
+
+```
+npm run dev
+```
+
+The first time, this downloads what Accountable needs, so it takes a few minutes and needs an internet connection. After that it starts in seconds and works with no connection at all. When it's ready it prints an address:
+
+```
+Accountable is running at http://localhost:5173
+```
+
+Open that address in Chrome. Keep the terminal window open while you use Accountable.
+
+If it says a port is in use, Accountable is probably already running in another window.
+
+### Stop it
+
+Click on the terminal window and press Ctrl+C.
+
+### Start again from the sample data, or start with your own
+
+Accountable comes with made-up sample data so you can look around.
+
+- `npm run seed` replaces everything with fresh sample data.
+- `npm run empty` removes everything, so you can type in your own records.
+
+Both tell you what will be lost and only go ahead if you type `yes`. Both are safe with the app running: refresh the browser to see the result.
+
+### Back up your data
+
+Everything lives in one file, `data/accountable.db`. Copy that file somewhere safe to back it up. There's no undo, and nothing is backed up for you, so if the file is lost or this folder is deleted, your records go with it.
+
+### Not yet proven
+
+Accountable has only been run on a Mac. It's built to work the same on Windows and Linux, but nobody has tried it there yet. Safari and Firefox may work, but only Chrome is checked.
+
+## Running the tests
+
+`npm test` runs the type check and every test: backend, frontend and end-to-end. It takes about two minutes on a 10-core Mac, and ends with a short summary. It keeps going if one part fails, names what failed at the end, and exits with an error. A leftover `.only` in a test also counts as a failure, because it would quietly skip other tests. It uses its own temporary databases, so it never touches your data.
+
+The end-to-end tests run side by side, using a number of workers chosen from your computer's cores and memory, so a smaller computer runs fewer at once and takes longer. To set the number yourself, for example while the computer is busy, run `ACCOUNTABLE_TEST_WORKERS=2 npm test`. The speed tests always run last and alone, so their timings are fair.
+
+## Linting and formatting
+
+Added `npm run check` and `npm run format`:
+
+- `npm run check` (`scripts/check.mjs`) runs Prettier (`--check`), ESLint (`@eslint/js`, `typescript-eslint` recommended, `eslint-plugin-react-hooks` flat recommended, `eslint-config-prettier`), Ruff format (`--check`), Ruff check, `tsc --noEmit` (using the frontend's TypeScript 7 compiler via `frontendTsc()` in `scripts/setup.mjs`, since `typescript-eslint` pins root `node_modules/typescript` to 6.x), `gitleaks dir . --no-banner --redact` (using `.gitleaks.toml`, which extends the default rules and allows the git-ignored `.env` plus installed/generated directories), and then `npm test`. It runs every step and exits non-zero if any fails.
+- `npm run check:quick` runs the same checks without Playwright's end-to-end and speed tests (`scripts/test.mjs --quick`).
+- `npm run format` (`scripts/format.mjs`) runs Prettier (`--write`) on `frontend` and Ruff format on `backend`.
+- Formatted `frontend` and `backend` and fixed all ESLint (6 errors, 3 warnings, plus newly uncovered React Compiler checks) and Ruff (38 errors) findings without weakening any rules.
+- `.prettierrc` sets `"endOfLine": "auto"` to match Ruff's default cross-platform line-ending handling with `core.autocrlf`.
+
+## Hooks
+
+- **Pre-commit (`lefthook.yml`)**: installed `lefthook` as a dev dependency (`"prepare": "lefthook install"` in `package.json`, synced to `.git/hooks/pre-commit`). Runs `format` first (`prettier --write --ignore-unknown` on staged `frontend/**` and `ruff format` on staged `backend/*.py` and `backend/**/*.py`, both with `stage_fixed: true`), then `checks` in parallel (`eslint`, `ruff check`, `node scripts/typecheck.mjs` via `frontendTsc()`, and `gitleaks git --pre-commit --staged --no-banner --redact`). Skips tests to stay fast (~4.5s warm).
+- **Agent hook (`.agents/hooks.json`, `.agents/hooks/block-env-edit.mjs`)**: Antigravity `PreToolUse` hook matching `edit_file`, `write_file`, and `run_command`. Blocks edits, writes, shell redirects, mutating file commands, and scripted writes targeting `.env` (including uppercase/trailing-dot variants and nested paths) while allowing `.env.example`, reads, and unrelated files.

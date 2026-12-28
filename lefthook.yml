@@ -1,0 +1,39 @@
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: "frontend/**"
+            run: node node_modules/prettier/bin/prettier.cjs --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff-format
+            glob:
+              - "backend/*.py"
+              - "backend/**/*.py"
+            run: uv run --no-sync ruff format {staged_files}
+            stage_fixed: true
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            glob:
+              - "frontend/*.{ts,tsx}"
+              - "frontend/**/*.{ts,tsx}"
+            run: node node_modules/eslint/bin/eslint.js {staged_files}
+          - name: ruff-check
+            glob:
+              - "backend/*.py"
+              - "backend/**/*.py"
+            run: uv run --no-sync ruff check {staged_files}
+          - name: typecheck
+            glob:
+              - "frontend/*.{ts,tsx}"
+              - "frontend/**/*.{ts,tsx}"
+              - "frontend/tsconfig*.json"
+            run: node scripts/typecheck.mjs
+          - name: gitleaks
+            run: gitleaks git --pre-commit --staged --no-banner --redact

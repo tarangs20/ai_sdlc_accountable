@@ -1,263 +1,135 @@
-import { spawn, spawnSync } from 'node:child_process';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+// npm test: setup, one temporary folder, then every test layer, in three stages.
+//
+// 1. The quick checks, side by side.
+// 2. The end-to-end tests, on as many workers as this machine can run well.
+// 3. The speed tests, alone, because their timings need a quiet machine.
+//
+// The database path is chosen here, once, because Playwright reads its config again
+// in every worker: a path made there would differ between the servers and the resets.
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, '..');
-const frontendDir = path.join(repoRoot, 'frontend');
-const testDbPath = path.join(repoRoot, 'e2e', 'test_e2e.db');
-const isWindows = process.platform === 'win32';
-const npmCmd = isWindows ? 'npm.cmd' : 'npm';
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { availableParallelism, tmpdir, totalmem } from "node:os";
+import path from "node:path";
 
-const API_URL = 'http://127.0.0.1:8011';
-const WEB_URL = 'http://127.0.0.1:5174';
+import { ROOT, frontendTsc, setup, start } from "./setup.mjs";
+import { chooseWorkers } from "./test-plan.mjs";
+import { readPlaywright, readPytest, readVitest, summarize } from "./test-report.mjs";
 
-function removeTestDbFiles() {
-  for (const suffix of ['', '-wal', '-shm', '-journal']) {
-    const file = `${testDbPath}${suffix}`;
-    try {
-      if (fs.existsSync(file)) {
-        fs.unlinkSync(file);
-      }
-    } catch {
-      // Ignore cleanup errors on locked/missing temp DB files
-    }
-  }
-}
+setup();
 
-function firstExisting(candidates) {
-  return candidates.find((p) => fs.existsSync(p)) ?? null;
-}
+const quick = process.argv.includes("--quick");
+const startedAt = performance.now();
 
-function runSyncSuite(label, cmd, args, options = {}) {
-  console.log(`\n=== ${label} ===`);
-  const result = spawnSync(cmd, args, {
-    cwd: repoRoot,
-    stdio: 'inherit',
-    shell: options.shell ?? false,
-    env: options.env ?? process.env,
+let workers;
+try {
+  workers = chooseWorkers({
+    cores: availableParallelism(),
+    memoryGb: totalmem() / 2 ** 30,
+    requested: process.env.ACCOUNTABLE_TEST_WORKERS,
   });
-  if (result.error) {
-    console.error(`\nError running ${label}: ${result.error.message}`);
-    return { label, passed: false, exitCode: 1 };
-  }
-  const code = result.status ?? 1;
-  if (code !== 0) {
-    console.error(`\nFailed: ${label} (exit code ${code})`);
-    return { label, passed: false, exitCode: code };
-  }
-  return { label, passed: true, exitCode: 0 };
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
 }
 
-function startServer(label, cmd, args, options) {
-  const logs = [];
-  const child = spawn(cmd, args, {
-    cwd: options.cwd ?? repoRoot,
-    env: options.env ?? process.env,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    shell: options.shell ?? false,
-  });
+const folder = mkdtempSync(path.join(tmpdir(), "accountable-test-"));
+const report = (name) => path.join(folder, name);
+const text = (file) => readFileSync(report(file), "utf8");
 
-  const capture = (chunk) => {
-    const text = chunk.toString();
-    logs.push(text);
-    if (logs.length > 50) {
-      logs.shift();
-    }
+const env = {
+  ...process.env,
+  ACCOUNTABLE_DB: report("test.db"),
+  // Kept between runs to save filling it each time, and apart from the cache npm run dev uses.
+  ACCOUNTABLE_VITE_CACHE: path.join(ROOT, "node_modules", ".vite-test"),
+};
+
+const node = process.execPath;
+const bin = (...parts) => path.join(ROOT, "node_modules", ...parts);
+const playwright = bin("@playwright", "test", "cli.js");
+
+// Captured output loses its color unless the runner is told it's still wanted.
+const color = process.stdout.isTTY && !process.env.NO_COLOR ? { FORCE_COLOR: "1" } : {};
+
+const quickChecks = [
+  {
+    name: "Type check",
+    command: node,
+    args: [frontendTsc(), "--noEmit", "-p", "frontend"],
+  },
+  {
+    name: "Backend",
+    command: "uv",
+    args: ["run", "--no-sync", "pytest", "-q", `--junit-xml=${report("backend.xml")}`],
+    read: () => readPytest(text("backend.xml")),
+  },
+  {
+    name: "Frontend",
+    command: node,
+    args: [
+      bin("vitest", "vitest.mjs"),
+      "run",
+      "--root",
+      "frontend",
+      "--reporter=default",
+      "--reporter=json",
+      `--outputFile.json=${report("frontend.json")}`,
+    ],
+    read: () => readVitest(text("frontend.json"), ROOT),
+  },
+];
+
+function browserLayer(name, project, count) {
+  const file = `${project}.json`;
+  return {
+    name,
+    command: node,
+    args: [playwright, "test", `--project=${project}`],
+    live: true,
+    env: { ACCOUNTABLE_TEST_WORKERS: String(count), ACCOUNTABLE_E2E_REPORT: report(file) },
+    read: () => readPlaywright(text(file)),
   };
-  child.stdout?.on('data', capture);
-  child.stderr?.on('data', capture);
-
-  const exited = new Promise((resolve) => {
-    child.once('exit', (code, signal) => resolve({ code, signal }));
-    child.once('error', (err) => {
-      capture(`${label} spawn error: ${err.message}\n`);
-      resolve({ code: 1, signal: null });
-    });
-  });
-
-  return { label, child, logs, exited };
 }
 
-async function waitForUrl(server, url, timeoutMs) {
-  const deadline = Date.now() + timeoutMs;
-  let earlyExit = false;
-  let exitInfo = null;
-  server.exited.then((info) => {
-    earlyExit = true;
-    exitInfo = info;
-  });
+function run(layer) {
+  const began = performance.now();
+  return new Promise((resolve) => {
+    const child = start(layer.command, layer.args, {
+      env: { ...env, ...(layer.live ? {} : color), ...layer.env },
+      stdio: layer.live ? "inherit" : ["ignore", "pipe", "pipe"],
+    });
+    let output = "";
+    child.stdout?.on("data", (chunk) => (output += chunk));
+    child.stderr?.on("data", (chunk) => (output += chunk));
+    child.once("error", (error) => {
+      output += `${error.message}\n`;
+      resolve({ code: 1, output });
+    });
+    child.once("close", (code) => resolve({ code, output }));
+  }).then(({ code, output }) => {
+    if (!layer.live) console.log(`\n${layer.name}\n${output.trimEnd()}`);
 
-  while (Date.now() < deadline) {
-    if (earlyExit) {
-      throw new Error(
-        `${server.label} exited early (code=${exitInfo?.code}, signal=${exitInfo?.signal}).\n${server.logs.join('')}`,
-      );
-    }
+    let results = null;
     try {
-      const res = await fetch(url);
-      if (res.ok) {
-        return;
-      }
+      results = layer.read?.() ?? null;
     } catch {
-      // Server not ready yet
+      // Nothing written, or something unreadable. Summarize treats both as a failure.
     }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(
-    `${server.label} did not become ready at ${url} within ${timeoutMs}ms.\n${server.logs.join('')}`,
-  );
+    return { name: layer.name, code, ms: performance.now() - began, runsTests: Boolean(layer.read), results };
+  });
 }
 
-async function stopServer(server) {
-  if (!server) return;
-  const { child, exited } = server;
-  if (child.exitCode === null && child.signalCode === null) {
-    child.kill('SIGTERM');
-    const stopped = await Promise.race([
-      exited.then(() => true),
-      new Promise((r) => setTimeout(() => r(false), 3000)),
-    ]);
-    if (!stopped && child.exitCode === null && child.signalCode === null) {
-      child.kill('SIGKILL');
-      await Promise.race([exited, new Promise((r) => setTimeout(r, 2000))]);
-    }
-  }
-  child.stdout?.destroy();
-  child.stderr?.destroy();
+const finished = await Promise.all(quickChecks.map(run));
+
+if (!quick) {
+  console.log(`\nEnd-to-end tests, on ${workers} ${workers === 1 ? "worker" : "workers"}\n`);
+  finished.push(await run(browserLayer("End-to-end", "main", workers)));
+
+  console.log("\nSpeed tests, on their own\n");
+  finished.push(await run(browserLayer("Speed", "speed", 1)));
 }
 
-async function runPlaywrightSuite() {
-  const label = 'End-to-end tests (Playwright)';
-  console.log(`\n=== ${label} ===`);
+rmSync(folder, { recursive: true, force: true });
 
-  removeTestDbFiles();
-
-  const venvPython = firstExisting([
-    path.join(repoRoot, '.venv', 'Scripts', 'python.exe'),
-    path.join(repoRoot, '.venv', 'bin', 'python'),
-  ]);
-  const viteBin = firstExisting([
-    path.join(repoRoot, 'node_modules', 'vite', 'bin', 'vite.js'),
-    path.join(frontendDir, 'node_modules', 'vite', 'bin', 'vite.js'),
-  ]);
-  const playwrightCli = firstExisting([
-    path.join(repoRoot, 'node_modules', '@playwright', 'test', 'cli.js'),
-    path.join(repoRoot, 'node_modules', 'playwright', 'cli.js'),
-  ]);
-
-  if (!viteBin) {
-    console.error('Could not locate vite/bin/vite.js. Run npm install first.');
-    return { label, passed: false, exitCode: 1 };
-  }
-  if (!playwrightCli) {
-    console.error('Could not locate Playwright CLI. Run npm install first.');
-    return { label, passed: false, exitCode: 1 };
-  }
-
-  let backend;
-  let frontend;
-
-  const onSignal = (sig) => {
-    void Promise.all([stopServer(backend), stopServer(frontend)]).finally(() => {
-      removeTestDbFiles();
-      process.exit(sig === 'SIGINT' ? 130 : 143);
-    });
-  };
-  process.once('SIGINT', onSignal);
-  process.once('SIGTERM', onSignal);
-
-  try {
-    // Spawn uvicorn and vite directly (no wrapper shells) so teardown stops them cleanly on Windows.
-    backend = venvPython
-      ? startServer(
-          'Backend server (uvicorn)',
-          venvPython,
-          ['-m', 'uvicorn', 'backend.main:app', '--host', '127.0.0.1', '--port', '8011'],
-          {
-            cwd: repoRoot,
-            env: { ...process.env, ACCOUNTABLE_DB_PATH: testDbPath },
-          },
-        )
-      : startServer(
-          'Backend server (uv)',
-          'uv',
-          ['run', 'uvicorn', 'backend.main:app', '--host', '127.0.0.1', '--port', '8011'],
-          {
-            cwd: repoRoot,
-            env: { ...process.env, ACCOUNTABLE_DB_PATH: testDbPath },
-          },
-        );
-
-    frontend = startServer(
-      'Frontend server (vite)',
-      process.execPath,
-      [viteBin, '--host', '127.0.0.1', '--port', '5174'],
-      {
-        cwd: frontendDir,
-        env: { ...process.env, VITE_API_TARGET: API_URL },
-      },
-    );
-
-    await waitForUrl(backend, `${API_URL}/api/health`, 30_000);
-    await waitForUrl(frontend, WEB_URL, 60_000);
-
-    const code = await new Promise((resolve) => {
-      const pw = spawn(
-        process.execPath,
-        [playwrightCli, 'test', '--config', path.join(repoRoot, 'e2e', 'playwright.config.ts')],
-        {
-          cwd: repoRoot,
-          stdio: 'inherit',
-          env: {
-            ...process.env,
-            ACCOUNTABLE_E2E_EXTERNAL_SERVER: '1',
-          },
-        },
-      );
-      pw.once('error', (err) => {
-        console.error(`\nError running ${label}: ${err.message}`);
-        resolve(1);
-      });
-      pw.once('exit', (exitCode) => resolve(exitCode ?? 1));
-    });
-
-    if (code !== 0) {
-      console.error(`\nFailed: ${label} (exit code ${code})`);
-      return { label, passed: false, exitCode: code };
-    }
-    return { label, passed: true, exitCode: 0 };
-  } catch (err) {
-    console.error(`\nFailed: ${label}: ${err instanceof Error ? err.message : String(err)}`);
-    return { label, passed: false, exitCode: 1 };
-  } finally {
-    process.removeListener('SIGINT', onSignal);
-    process.removeListener('SIGTERM', onSignal);
-    await Promise.all([stopServer(backend), stopServer(frontend)]);
-    removeTestDbFiles();
-  }
-}
-
-async function main() {
-  const results = [
-    runSyncSuite('Backend tests (pytest)', 'uv', ['run', 'pytest']),
-    runSyncSuite('Frontend unit tests (vitest)', npmCmd, ['--workspace', 'frontend', 'run', 'test'], {
-      shell: isWindows,
-    }),
-    await runPlaywrightSuite(),
-  ];
-
-  console.log('\n=== Test summary ===');
-  for (const r of results) {
-    console.log(`${r.passed ? 'PASS' : 'FAIL'} - ${r.label}`);
-  }
-
-  const failed = results.find((r) => !r.passed);
-  if (failed) {
-    process.exit(failed.exitCode || 1);
-  }
-  console.log('\nAll test suites passed.');
-}
-
-await main();
+const summary = summarize(finished, performance.now() - startedAt);
+console.log(summary.text);
+process.exit(summary.passed ? 0 : 1);
